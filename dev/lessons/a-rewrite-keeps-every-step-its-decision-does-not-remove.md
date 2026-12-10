@@ -4,7 +4,7 @@ description: "When a contract is rewritten under a decision that amends it, chec
 status: "speaker's account"
 key: contract.rewrite-under-amendment
 tags: [rewrite, amend, amendment, adr, contract, regression, what-goes, dropped-step, carry-over]
-src: {by: claude-code, project: icm-architect, commit: 03681fe, files: [../assets/templates/memory-write.md], at: "2026-12-10T23:30:00Z"}
+src: {by: claude-code, commit: 03681fe, files: [../assets/templates/memory-write.md], at: "2026-12-10T23:30:00Z"}
 ---
 # A rewrite keeps every step its decision does not remove
 
