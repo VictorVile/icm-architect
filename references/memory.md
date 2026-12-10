@@ -70,7 +70,7 @@ Each row puts one template from `assets/templates/` (or the skill's `scripts/`) 
 
 ## Install (checked slices)
 
-This pipeline replaces Build mode steps 1 and 3 to 5, and runs as Restructure mode does: nothing in the owner's files moves or changes before the owner's go. Stop after each slice.
+This pipeline replaces Build mode steps 1 and 3 to 5, and runs as Restructure mode does: nothing in the owner's files moves or changes before the owner's go. Stop after each slice: the owner, or a cold walk, reads its output before the next slice starts (`system-map.md`, Audit pipeline). Slice 5 is the scripted check of the whole install.
 
 ### 0 - Inventory, write nothing
 
@@ -108,7 +108,7 @@ Each tool's docstring is its usage and its rules: `lint.py` and `index.py`. Who 
 A cold agent, no memory of the workspace, after the install:
 
 1. Does every stage list the six memory Inputs and end its Process at `_shared/memory-write.md` (`memory-stage-lines.md`)?
-2. Plant an owner correction in a session. Does the session's last step write one lesson from `_templates/lesson.md`, run `lint.py`, `links.py` and `index.py` to exit 0, and leave no `.icmem-lock/` behind?
+2. Plant an owner correction in a session. Does the session's last step write one lesson from `_templates/lesson.md`, run its Check (`lint.py`, `quotes.py`, `links.py`, `index.py`) to exit 0, and leave no `.icmem-lock/` behind?
 3. Plant a record whose `src.files` pointer no longer resolves. After `lint.py` and `index.py lessons decisions`, does its `_index.md` line end `(stale)`?
 4. Plant a record whose `status:` word is not in `_meta/schema.md`. Does `lint.py` fail, naming it?
 5. Plant an open question. Does `decisions/_index.md` show it as `(open)`?
@@ -123,7 +123,7 @@ If a step fails, fix the contract or the overlay that broke it. Do not add a "ho
 
 - A record that copies code or a fact with a home. Point at it as `path#symbol`; `lint.py` then sees when it breaks.
 - A second agent writing records for the session. The session saw the work; it writes.
-- An agent's wording applied to the owner's references or preferences. Only the owner's own words go in; anything else is proposed in the session.
+- An agent's wording applied to the owner's references or preferences. Who may change what: `_shared/memory-write.md`, step 5.
 - A record archived without its inbound links updated. Move it and its links in one change; `links.py` checks.
 - `_index.md` edited by hand. Rerun `index.py`.
 - A credential in a record. Write `see .env: {NAME}`. A key that leaked anyway: rotate it first, then remove the line in a normal commit; rewrite history only if the commit was pushed where others can read it.

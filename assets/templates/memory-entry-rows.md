@@ -1,6 +1,6 @@
 # Memory rows for the entry file
 
-Rows the memory form adds to the workspace's `AGENTS.md`. They go into the tables the entry already has (`entry.md`'s shape) and are added only after the owner's go (`references/memory.md` in the icm-architect skill, Install). The entry still routes only, under the skill's ~60-line limit. A `CLAUDE.md` that already exists gets one line, `@AGENTS.md`, also after the owner's go.
+Rows the memory form adds to the workspace's `AGENTS.md`. They go into the tables the entry already has (`entry.md`'s shape), with the `Do NOT load:` line under the route table, and are added only after the owner's go (`references/memory.md` in the icm-architect skill, Install). The entry still routes only, under the skill's ~60-line limit. A `CLAUDE.md` that already exists gets one line, `@AGENTS.md`, also after the owner's go.
 
 ## Where things live
 

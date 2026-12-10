@@ -240,9 +240,35 @@ def test_write_step():
     assert "`../memory/01_promote/output/{slug}.md`" in steps[3]
     assert "propose it in the session" in steps[4] and "wait for the owner's go" in steps[4]
     check = section(text, "Check")
-    for cmd in ("python -I _tools/lint.py", "python -I _tools/links.py", "python -I _tools/index.py decisions lessons"):
-        assert f"`{cmd}`" in check
+    for cmd in ("python -I _tools/lint.py", "python -I _tools/quotes.py", "python -I _tools/links.py",
+                "python -I _tools/index.py decisions lessons"):
+        assert f"`{cmd}`" in check, f"{cmd}: the write step's Check (keep-out by quotes.py, ADR 0015 item 2)"
     assert check.startswith("script"), "the write step is checked by scripts"
+    # ADR 0012 as amended by 0022: the bank check reads sibling worktrees, read-only, labelled and ranked below
+    for words in ("`git worktree list --porcelain`", "read-only", "`[{branch}, unmerged]`", "never written to"):
+        assert words in steps[2], f"bank check: {words}"
+    # every home a fact may already have, as the old 01_write searched
+    for home in ("ADRs", "every stage's `references/`", "this folder"):
+        assert home in steps[2], f"bank check searches {home}"
+    # ADR 0014's split, stated once, in step 5; step 2 points at it
+    assert "verbatim words" in steps[4] and "a script is itself the rule" in steps[4] and "propose it in the session" in steps[4]
+    step2 = section(text, "Process").split("\n2. ", 1)[1].split("\n3. ", 1)[0]
+    assert step2.count("(step 5)") == 2 and "`{icmem}/preferences.md`" in steps[4]
+    shipped = [p for p in added_files() if "dev" not in p.relative_to(FORK).parts[:1]]
+    homes = [p.name for p, t in text_files(shipped) if "script is itself the rule" in t]
+    assert homes == ["memory-write.md"], f"the split has one home: {homes}"
+    assert "commit in `{icmem}`" in steps[5], "a preference written in the Umbrella is committed there"
+    assert "If you stop without a pass, remove the lock" in steps[5]
+
+
+def test_write_check_catches_keep_out_words():
+    """ADR 0015 item 2: the owner's name, home path and client names never reach a record."""
+    ws = fresh()
+    check = section((ws / "_shared/memory-write.md").read_text(encoding="utf-8"), "Check")
+    cmds = [c.split() for c in re.findall(r"`(python -I _tools/[^`]+)`", check)]
+    write(ws, "lessons/client-call.md", SAMPLES["lessons/run-python-through-uv.md"].replace("Use uv.", "Use uv, as Example Client Ltd asked."))
+    codes = [run([sys.executable, *c[1:]], ws).returncode for c in cmds]
+    assert any(codes), f"a keep-out phrase in a new lesson passes the write step's Check: {cmds}"
 
 
 def test_promote_step():
