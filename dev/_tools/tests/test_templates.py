@@ -14,7 +14,8 @@ scaffold.py builds from assets/templates/ by the copy table in references/memory
 records added. The workspace tests also run on dev/ once it is bootstrapped. The fork's own tests:
 lint.py's YAML subset reader and schema checker agree with pyyaml and jsonschema; lint.py exits 0
 on the sample workspace and 1 on each seeded fault; --secrets, --mark-stale and --blocked behave as
-their docstring says; dev/_tools/ holds current copies of scripts/; git archive leaves dev/ out.
+their docstring says; archive.py moves a record and rewrites the links to it;
+dev/_tools/ holds current copies of scripts/; git archive leaves dev/ out.
 
     python -I dev/_tools/tests/test_templates.py        or        python -m pytest dev/_tools/tests -q
 
@@ -714,6 +715,62 @@ def test_mark_stale_held_file_is_reported_not_retried():
     assert len(calls) == 1, "no in-run retry (icmem SPEC 11c row 3)"
     assert "basis: not checked" in path.read_text(encoding="utf-8")
     assert not list(path.parent.glob(".*.tmp")), "no temp file is left behind"
+
+
+def archive(ws, *args):
+    r = run([sys.executable, "-I", str(ws / "_tools/archive.py"), *args], ws)
+    return r.returncode, r.stdout + r.stderr
+
+
+def status_of(ws):
+    return sorted(run(["git", "status", "--porcelain", "--untracked-files=all"], ws, check=True).stdout.splitlines())
+
+
+def test_archive_reverted_lesson():
+    ws = fresh()
+    write(ws, "decisions/use-uv-in-ci.md", record(
+        'type: decision\ndescription: "CI runs tools through uv"\nstatus: decided\nbasis: not checked\nkey: ci.runner\n'
+        'src: {by: codex, at: "2026-12-10T00:00:00Z"}',
+        "Use uv in CI", [("Decision", "uv."), ("Context", "x"), ("Rejected", "- pip: slow"), ("Consequences", "- x")],
+        ["- related [Run python through uv](../lessons/run-python-through-uv.md#lesson) - the rule it rests on"]))
+    run([sys.executable, "-I", str(ws / "_tools/index.py"), "decisions"], ws, check=True)
+    commit_all(ws)
+    code, out = archive(ws, "lessons/run-python-through-uv.md")
+    assert code == 0 and "archived lessons/run-python-through-uv.md as reverted" in out, out
+    moved = ws / "lessons/_archive/run-python-through-uv.md"
+    assert "status: reverted" in moved.read_text(encoding="utf-8")
+    assert "](../../decisions/integer-cents-for-money.md)" in moved.read_text(encoding="utf-8"), "its own links follow it"
+    assert "](../lessons/_archive/run-python-through-uv.md#lesson)" in (ws / "decisions/use-uv-in-ci.md").read_text(encoding="utf-8")
+    assert "](../lessons/_archive/run-python-through-uv.md)" in (ws / "decisions/integer-cents-for-money.md").read_text(encoding="utf-8")
+    assert "run-python-through-uv" not in (ws / "lessons/_index.md").read_text(encoding="utf-8"), "the index skips _archive/"
+    assert status_of(ws) == [" D lessons/run-python-through-uv.md", " M decisions/integer-cents-for-money.md",
+                             " M decisions/use-uv-in-ci.md", " M lessons/_index.md",
+                             "?? lessons/_archive/run-python-through-uv.md"], status_of(ws)
+    assert run([sys.executable, "-I", str(ws / "_tools/links.py")], ws).returncode == 0
+    code, out = lint(ws)
+    assert code == 0, out
+
+
+def test_archive_dead_decision_and_refusals():
+    ws = fresh()
+    code, out = archive(ws, "decisions/integer-cents-for-money.md")
+    assert code == 1 and "reverted is not a status of type decision" in out and not status_of(ws), out
+    code, out = archive(ws, "lessons/_archive/use-pip-directly.md")
+    assert code == 1 and "already in _archive/" in out, out
+    write(ws, "lessons/_archive/run-python-through-uv.md", "taken\n")
+    commit_all(ws)
+    code, out = archive(ws, "lessons/run-python-through-uv.md")
+    assert code == 1 and "already exists; nothing changed" in out and not status_of(ws), out
+    write(ws, "decisions/notes-page.md", "---\nconsumes: [../lessons/run-python-through-uv.md]\n---\n# Notes\n")
+    commit_all(ws)
+    (ws / "lessons/_archive/run-python-through-uv.md").unlink()
+    commit_all(ws)
+    code, out = archive(ws, "lessons/run-python-through-uv.md")
+    assert code == 1 and "other than by a markdown link" in out and not status_of(ws), out
+    code, out = archive(ws, "decisions/integer-cents-for-money.md", "--dead")
+    assert code == 0 and "as dead" in out, out
+    assert "status: dead" in (ws / "decisions/_archive/integer-cents-for-money.md").read_text(encoding="utf-8")
+    assert run(["git", "log", "-1", "--format=%s"], ws, check=True).stdout.strip() == "samples", "archive.py never commits"
 
 
 # ---------------------------------------------------------------- the repository
