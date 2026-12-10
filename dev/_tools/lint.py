@@ -32,8 +32,9 @@ backticks or in a link, has an answer there and exists; _meta/keep-out.txt holds
 event_at: as a date-time, and a "> " evidence line); no line of _shared/preferences.md is
 identical to one of {icmem}/preferences.md; every AGENTS.md has 60 lines or fewer; every absolute
 path is under 260 characters; each draft lesson's Evidence quote appears verbatim in a file in
-memory/signals/. A {B<n>: ...} placeholder left in a contract is printed as a warning: that line
-does not work until it is filled.
+memory/signals/; src.project appears only on a draft lesson or in {icmem}/lessons/. A
+{B<n>: ...} placeholder left in a contract is printed as a warning: that line does not work
+until it is filled.
 
 Frontmatter and types.yaml are read by a small reader for a declared YAML subset: key: value
 lines; quoted and plain scalars; flow [...] and {...}, nested, on one line; trailing # comments;
@@ -714,6 +715,8 @@ def lint(root):
                 keys.setdefault(fm["key"], name)
             if shelf == root / "memory/01_write/output/global":
                 problems += [f"{name}: {x}" for x in evidence(root, body)]
+            elif isinstance(fm.get("src"), dict) and "project" in fm["src"] and not (icmem and shelf == icmem / "lessons"):
+                problems.append(f"{name}: src.project is a global lesson's provenance: a record on a project shelf drops it")
     problems += placeholders(root, answers)
     problems += keep_out(root)
     problems += signal_shapes(root)

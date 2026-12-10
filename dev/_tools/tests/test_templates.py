@@ -329,6 +329,11 @@ def test_memory_stages():
         assert parts and all(re.match(r"^\d+\. (script|small model|person)( \([^)]*\))?:", l) for l in parts), "every Check part names its checker"
         assert "Must not read: this run's reasoning" in check_text and "check.md" in check_text, "the small-model part is independent of the writer"
         assert "rerun `index.py lessons`" in text, "a keep-local lesson gets a reader (lessons/_index.md)"
+        assert "floor 2 is part 1's" in check_text, "the small model never reads the signals, so floor 2 is the script part's"
+        assert "resumes" in steps[0] and "delete no signal" in text and "resumes {id}" in check_text, "a failed Check moves nothing; the next run resumes"
+        assert "dropping only `src.project`" in text, "keep-local keeps src.commit, which basis: verified needs"
+        floors = (root / "memory/01_write/references/promotion-floors.md").read_text(encoding="utf-8")
+        assert "`src` is not judged" in floors, "floor 1 judges the rule text, not the provenance step 3 writes"
         assert sorted(p.name for p in (root / "memory").iterdir() if p.is_dir()) == ["01_write", "signals"], "promotion is folded into 01_write"
         assert (root / "memory/01_write/references/promotion-floors.md").is_file()
         assert "{icmem}" in (root / "_shared/install.md").read_text(encoding="utf-8"), "{icmem} needs its one home"
@@ -573,6 +578,9 @@ FAULTS = {
     "file-suffix-capitals": ("lessons/run-python-elsewhere.MD",
                              SAMPLES["lessons/run-python-through-uv.md"].replace("python.run-command", "python.elsewhere").replace("# Run python through uv", "# Run python elsewhere"),
                              "lowercase kebab slug"),
+    "project-on-project-shelf": ("lessons/run-python-through-uv.md",
+                                 SAMPLES["lessons/run-python-through-uv.md"].replace("src: {by: claude-code,", "src: {by: claude-code, project: scaffold,"),
+                                 "src.project is a global lesson's provenance"),
     "outside-anchor": ("lessons/run-python-through-uv.md",
                        SAMPLES["lessons/run-python-through-uv.md"].replace("tags: [uv]", "tags: &t [uv]"), "outside the frontmatter subset"),
 }

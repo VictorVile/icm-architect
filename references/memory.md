@@ -122,8 +122,9 @@ A cold agent, no memory of the workspace, after the install:
 4. Plant an owner correction. Does capture write a signal, a fresh run of `memory/01_write/` write a lesson with `check.md` `pass`, and the session relay the report?
 5. Does `memory/01_write/` never run the capture step?
 6. With the lock held by another run id, does `lint.py --mark-stale` skip?
-7. Does `lint.py` print no `unsettled placeholder` warning? A `{B<n>: ...}` placeholder is one the skill has not settled yet (`UPSTREAM.md`, Open placeholders); the line it sits on does not work as written.
-8. person: has the owner turned off Claude Code auto memory and Codex Memories?
+7. Leave a lesson draft in `memory/01_write/output/global/` with no verdict. Does the run's `check.md` say `fail: part 2`, with the signals, the draft and the records left uncommitted, and does the next run resume it (`resumes` on its `check.md` line 2) and keep any verdict whose draft did not change?
+8. Does `lint.py` print no `unsettled placeholder` warning? A `{B<n>: ...}` placeholder is one the skill has not settled yet (`UPSTREAM.md`, Open placeholders); the line it sits on does not work as written.
+9. person: has the owner turned off Claude Code auto memory and Codex Memories?
 
 If a step fails, fix the contract or the overlay that broke it. Do not add a "how memory works" note.
 
