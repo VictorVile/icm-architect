@@ -87,11 +87,7 @@ SAMPLES = {
         'type: lesson\ndescription: "Install with pip"\nstatus: "speaker\'s account"\n'
         'key: python.install\nsrc: {by: codex, files: [gone.py#nothing], at: "2026-12-08T00:00:00Z"}',
         "Use pip directly", [("Lesson", "Use pip."), ("Applies when", "Installing."), ("Evidence", "> pip")]),
-    "map/objects/tools/index-script.md": record(
-        'type: object\ndescription: "The catalog writer"\nstatus: not checked\n'
-        'src: {by: codex, at: "2026-12-10T00:00:00Z", files: [_tools/index.py#main]}',
-        "Index script", [("Shape", "One function."), ("Hits", "- every _index.md"), ("Does not hit", "- records"),
-                         ("Looks like but is not", "- links.py")]),
+    "map/objects/tools/index-script.md": "---\ntype: object\ncluster: tools\nuniverse: live\nstatus: stub\nentity: _tools/index.py\n---\n\n# Index script\n",
     "memory/01_promote/output/quote-paths-with-spaces.md": record(
         'type: lesson\ndescription: "Quote a path that holds a space"\nstatus: "speaker\'s account"\n'
         'key: shell.quote-paths\nsrc: {by: claude-code, at: "2026-12-10T00:00:00Z", project: scaffold, commit: abcdef1}',
@@ -195,7 +191,7 @@ def front(text):
 
 # ---------------------------------------------------------------- templates
 
-RECORD_TEMPLATES = ("decision.md", "lesson.md", "map-object.md")
+RECORD_TEMPLATES = ("decision.md", "lesson.md")  # the fork's own; map cards are upstream's object.md and process.md
 
 
 def test_record_templates_use_schema_words():
@@ -371,6 +367,121 @@ def test_words_need_the_schema():
     (ws / "_meta/schema.md").unlink()
     code, out = lint(ws)
     assert code == 1 and "_meta/schema.md: missing" in out, out
+
+
+def test_words_by_type_from_the_schema_lists():
+    """A word that is backticked somewhere in the schema is not enough: type against the types, status against its type."""
+    for fm, expect in (("type: lesson\nstatus: lesson", "status 'lesson' is not in _meta/schema.md for type 'lesson'"),
+                       ("type: verified\nstatus: verified", "type 'verified' is not in _meta/schema.md"),
+                       ("type: lesson\nstatus: key", "status 'key' is not in _meta/schema.md for type 'lesson'"),
+                       ("type: _tools/lint.py\nstatus: verified", "type '_tools/lint.py' is not in _meta/schema.md"),
+                       ("type: lesson\nstatus: open", "status 'open' is not in _meta/schema.md for type 'lesson'")):
+        ws = fresh()
+        write(ws, "lessons/odd-words.md", f"---\n{fm}\n---\n# Odd words\n")
+        code, out = lint(ws)
+        assert code == 1 and expect in out, f"{fm!r}: {out}"
+
+
+def test_system_map_cards_pass_as_upstream_writes_them():
+    """map/ nests the System map form: its own templates' words pass, copied unchanged."""
+    ws = fresh()
+    assert not (TEMPLATES / "map-object.md").exists(), "map cards use upstream object.md"
+    for name, dest in (("object.md", "map/objects/core/thing.md"), ("process.md", "map/processes/run.md")):
+        assert (ws / "_templates" / name).read_bytes() == (TEMPLATES / name).read_bytes(), f"_templates/{name} is upstream's"
+        stub = front((TEMPLATES / name).read_text(encoding="utf-8"))  # a stub card is frontmatter only (system-map.md, slice 1)
+        write(ws, dest, f"---{stub}\n---\n")
+    code, out = lint(ws)
+    assert code == 0, out
+
+
+def test_template_text_left_in_a_record_fails():
+    ws = fresh()
+    write(ws, "decisions/unfilled.md", (TEMPLATES / "decision.md").read_text(encoding="utf-8"))
+    code, out = lint(ws)
+    assert code == 1 and "decisions/unfilled.md" in out and "template text" in out, out
+
+
+def test_block_yaml_src_is_reported():
+    ws = fresh()
+    write(ws, "lessons/block-src.md", "---\ntype: lesson\nstatus: verified\nsrc:\n  files:\n    - nope.md#x\n---\n# Block src\n")
+    code, out = lint(ws)
+    assert code == 1 and "lessons/block-src.md: src" in out, out
+
+
+# ---------------------------------------------------------------- lint.py: the Umbrella and the workspace edge
+
+def test_icmem_answer_must_name_a_folder():
+    lines = {"missing line": lambda t: re.sub(r"(?m)^- `\{icmem\}`.*\n", "", t),
+             "unfilled": lambda t: re.sub(r"(?m)^(- `\{icmem\}`: )`[^`]*`", r"\1`{the Umbrella folder}`", t),
+             "no backticks": lambda t: re.sub(r"(?m)^(- `\{icmem\}`: )`([^`]*)`", r"\1\2", t),
+             "mistyped": lambda t: t.replace("- `{icmem}`:", "- `{icmen}`:"),
+             "no folder": lambda t: re.sub(r"(?m)^(- `\{icmem\}`: `)([^`]*)`", r"\1\2-gone`", t)}
+    for name, edit in lines.items():
+        ws = fresh()
+        install = ws / "_shared/install.md"
+        install.write_text(edit(install.read_text(encoding="utf-8")), encoding="utf-8")
+        code, out = lint(ws)
+        assert code == 1 and "_shared/install.md" in out and "{icmem}" in out, f"{name}: {out}"
+    ws = fresh()
+    (ws / "_shared/install.md").unlink()
+    code, out = lint(ws)
+    assert code == 1 and "_shared/install.md: missing" in out, out
+
+
+def test_icmem_answer_relative_to_the_workspace_root():
+    ws = fresh()
+    install = ws / "_shared/install.md"
+    install.write_text(install.read_text(encoding="utf-8").replace(icmem_of(ws).as_posix(), "../ws-icmem"), encoding="utf-8")
+    (ws.parent / "ws-icmem/lessons/bad-type.md").write_text("---\ntype: rule\nstatus: verified\n---\n# Bad type\n", encoding="utf-8")
+    r = run([sys.executable, "-I", str(ws / "_tools/lint.py")], ws.parent.parent)
+    assert r.returncode == 1 and "bad-type.md: type 'rule'" in r.stdout, f"read from the root, not the cwd: {r.stdout}{r.stderr}"
+
+
+def test_symlinked_record_is_skipped_and_reported():
+    ws = fresh()
+    outside = ws.parent / "elsewhere.md"
+    original = SAMPLES["decisions/integer-cents-for-money.md"].replace("_tools/index.py#main", "gone.py#x")
+    outside.write_text(original, encoding="utf-8")
+    (ws / "decisions/linked.md").symlink_to(outside)
+    code, out = lint(ws)
+    assert code == 1 and "decisions/linked.md" in out and "symlink" in out, out
+    assert outside.read_text(encoding="utf-8") == original, "lint never writes through a symlink"
+
+
+def test_pointer_outside_the_repository_does_not_resolve():
+    ws = fresh()
+    (ws.parent / "outside.py").write_text("def main(): pass\n", encoding="utf-8")
+    for pointer in ("../outside.py#main", "/etc/hostname"):
+        path = ws / "decisions/integer-cents-for-money.md"
+        path.write_text(SAMPLES["decisions/integer-cents-for-money.md"].replace("_tools/index.py#main", pointer), encoding="utf-8")
+        code, out = lint(ws)
+        assert "integer-cents-for-money.md: marked stale" in out, f"{pointer}: {out}"
+
+
+def test_non_utf8_record_is_not_rewritten():
+    ws = fresh()
+    path = ws / "decisions/integer-cents-for-money.md"
+    data = SAMPLES["decisions/integer-cents-for-money.md"].replace("_tools/index.py#main", "gone.py#x").replace(
+        "Floats lost cents.", "Floats lost cents at the caf\xe9.").encode("latin-1")
+    path.write_bytes(data)
+    code, out = lint(ws)
+    assert code == 1 and "integer-cents-for-money.md" in out and "UTF-8" in out, out
+    assert path.read_bytes() == data, "a file lint cannot decode is left byte for byte"
+
+
+def test_lint_leaves_no_bytecode():
+    ws = fresh()
+    shutil.rmtree(ws / "_tools/__pycache__", ignore_errors=True)
+    lint(ws)
+    assert not (ws / "_tools/__pycache__").exists(), "lint.py writes no __pycache__ into the owner's workspace"
+
+
+def test_assignment_rule_needs_a_secret_shaped_value():
+    rx = re.compile(LINT.SECRETS["key-or-token-assignment"])
+    for quiet in ("PRIMARY_KEY = id", "SORT_KEY=name", "MAX_TOKEN=4096", "KEY={name}", "API_KEY=$API_KEY"):
+        assert not rx.search(quiet), quiet
+    for loud in ("OPENAI_API_" + "KEY=" + "abc123", "DB_PASS" + "WORD=" + "hunter2", "CLIENT_SEC" + "RET='s3cr3t'"):
+        assert rx.search(loud), loud
 
 
 # ---------------------------------------------------------------- lint.py, job 2: secrets

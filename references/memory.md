@@ -21,7 +21,7 @@ workspace/
 ├─ NN_stage/CONTEXT.md       + Inputs and a last Process step (memory-stage-lines.md)
 ├─ _shared/                  memory-write.md, install.md, preferences.md
 ├─ _meta/                    schema.md, keep-out.txt
-├─ _templates/               decision.md, lesson.md, map-object.md
+├─ _templates/               decision.md, lesson.md, object.md, process.md
 ├─ _tools/                   the skill's scripts/
 ├─ memory/
 │  ├─ CONTEXT.md             the one stage below
@@ -43,7 +43,8 @@ Each row puts one template from `assets/templates/` (or the skill's `scripts/`) 
 | `scripts/*.py` | `_tools/` | copy |
 | `decision.md` | `_templates/decision.md` | copy |
 | `lesson.md` | `_templates/lesson.md` | copy |
-| `map-object.md` | `_templates/map-object.md` | copy |
+| `object.md` | `_templates/object.md` | copy |
+| `process.md` | `_templates/process.md` | copy |
 | `memory-schema.md` | `_meta/schema.md` | copy |
 | `keep-out.txt` | `_meta/keep-out.txt` | copy |
 | `memory-write.md` | `_shared/memory-write.md` | copy |
