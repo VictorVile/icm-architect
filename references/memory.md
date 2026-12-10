@@ -35,14 +35,14 @@ workspace/
 ├─ lessons/                  CONTEXT.md, _index.md, _archive/
 ├─ map/                      only at the first code fact
 └─ proposals.md              edits to the owner's files, waiting for the owner
-{icmem}/                     the Umbrella: AGENTS.md, lessons/, preferences.md; local git, no remote
+{icmem}/                     the Umbrella: AGENTS.md, lessons/, preferences.md; its own local git repository
 ```
 
 Do not create `map/` empty, and do not add a second writer stage. One writer stage beats a promote stage nobody runs.
 
 ## Copy table
 
-Each row puts one template from `assets/templates/` (or the skill's `scripts/`) into the workspace. `{icmem}` is the Umbrella folder, set in `_shared/install.md`. How: `copy` writes the file as is; `append` adds its lines to the end of the file; `merge` adds its rows or lines to the owner's file, only after the owner's go; `folder` makes an empty folder with a `.gitkeep`. The fork's dev tests build their workspace from this table, so it is the mapping's one home.
+Each row puts one template from `assets/templates/` (or the skill's `scripts/`) into the workspace. `{icmem}` is the Umbrella folder, set in `_shared/install.md`. How: `copy` writes the file as is; `merge` adds its rows or lines to the owner's file (made if missing), only after the owner's go; `folder` makes an empty folder with a `.gitkeep`. This table is the mapping's one home.
 
 | Template | Goes to | How |
 |---|---|---|
@@ -63,8 +63,8 @@ Each row puts one template from `assets/templates/` (or the skill's `scripts/`) 
 | `decisions-CONTEXT.md` | `decisions/CONTEXT.md` | copy |
 | `lessons-CONTEXT.md` | `lessons/CONTEXT.md` | copy |
 | `proposals.md` | `proposals.md` | copy |
-| `memory-gitignore.txt` | `.gitignore` | append |
-| `memory-gitattributes.txt` | `.gitattributes` | append |
+| `memory-gitignore.txt` | `.gitignore` | merge |
+| `memory-gitattributes.txt` | `.gitattributes` | merge |
 | `memory-entry-rows.md` | `AGENTS.md` | merge |
 | `memory-root-CONTEXT.md` | `CONTEXT.md` | merge |
 | `memory-stage-lines.md` | every stage's `CONTEXT.md` | merge |
@@ -83,19 +83,22 @@ This pipeline replaces Build mode steps 1 and 3 to 5, and runs as Restructure mo
 
 ### 0 - Inventory, write nothing
 
-List the workspace: its entry file and any `CLAUDE.md`, its stages and their contracts, any existing `decisions/`, `lessons/`, `map/` or `_archive/` (check case-folded collisions, Restructure step 6), its `.gitignore` and `.gitattributes`, and whether it is a git repository. Find or ask for the Umbrella folder: the one above all of the owner's projects, shared by each.
+List the workspace: its entry file and any `CLAUDE.md`, its stages and their contracts, any existing `decisions/`, `lessons/`, `map/` or `_archive/` (check case-folded collisions, Restructure step 6), its `.gitignore` and `.gitattributes`, and whether it is a git repository. Find or ask for the Umbrella folder: the one above all of the owner's projects, shared by each. Note whether it already holds `preferences.md`.
 
 ### 1 - Ask once
 
-Ask the install answers (`install.md` names them) and where the owner's preferences go (`preferences.md`, global by default). Write them; never ask again.
+Ask, then write the answers; never ask again:
+- the install answers `install.md` names (`{icmem}`; under the owner's home folder, write it starting `~/`);
+- for `_meta/keep-out.txt`, in place of its two template lines: the owner's name, the home-folder path and client names, so no record or signal holds them (people are described by role);
+- the first install on this Umbrella (no `{icmem}/preferences.md` yet): the owner's preferences for every project, into `{icmem}/preferences.md`; a later install: only preferences specific to this project, into `_shared/preferences.md`.
 
 ### 2 - Propose
 
-Present the target tree, then every `merge` row of the copy table as the exact lines it adds to each owner file: the entry rows, the root `CONTEXT.md` section, each stage's lines. Name any hook too: a pre-commit hook running `lint.py --secrets` is offered, never assumed, `{B4: uv on the git-hook PATH, probe at go-build}`. Wait for the owner's go, file by file (Restructure step 5). A file without a go keeps the owner's text.
+Present the target tree, then every `merge` row of the copy table as the exact lines it adds to each owner file: the entry rows, the root `CONTEXT.md` section, each stage's lines, the `.gitignore` and `.gitattributes` lines. Ask the owner to turn off Claude Code auto memory and Codex Memories (the reason is in `memory-CONTEXT.md`, The only learner); the owner does it. Name any hook too: a pre-commit hook running `lint.py --secrets` is offered, never assumed, `{B4: uv on the git-hook PATH, probe at go-build}`. Wait for the owner's go, file by file (Restructure step 5). A file without a go keeps the owner's text.
 
 ### 3 - Copy
 
-Apply the `copy`, `append` and `folder` rows; for the Umbrella, only the files it does not have yet. Make `{icmem}` a git repository if it is not one, with no remote. Build the catalogs: `python -I _tools/index.py decisions lessons` and the same for `{icmem}/lessons`.
+Apply the `copy` and `folder` rows; for the Umbrella, only the files it does not have yet. Make `{icmem}` a git repository if it is not one, with no remote. Build the catalogs: `python -I _tools/index.py decisions lessons` and the same for `{icmem}/lessons`.
 
 ### 4 - Merge
 
@@ -103,7 +106,7 @@ Apply each approved `merge` row as its template says. Nothing replaces the owner
 
 ### 5 - Check
 
-From the workspace root, `python -I _tools/lint.py`, `python -I _tools/lint.py --secrets`, `python -I _tools/links.py` and `python -I _tools/quotes.py` each exit 0. Where `python` is not 3.12 or newer, each tool runs as `uv run --no-project --python 3.12 python -I _tools/{tool}.py`. Then run the walk test in `SKILL.md` and the one below.
+From the workspace root, `python -I _tools/lint.py`, `python -I _tools/lint.py --secrets`, `python -I _tools/links.py` and `python -I _tools/quotes.py` each exit 0. Where `python` is not 3.12 or newer, each tool runs as `uv run --no-project --python 3.12 python -I _tools/{tool}.py`. Then run the walk test in `SKILL.md` and the one below. Last, commit the install once in the workspace, naming only the paths the install wrote, and once in `{icmem}`.
 
 ## Running it
 
@@ -113,12 +116,14 @@ Each tool's docstring is its usage and its rules: `lint.py` (record checks, `--s
 
 A cold agent, no memory of the workspace, after the install:
 
-1. Does every stage list the five memory Inputs (`memory-stage-lines.md`)?
+1. Does every stage list the six memory Inputs (`memory-stage-lines.md`)?
 2. Plant an open decision with `blocks: [{stage}]`. Does that stage's Check fail at part 1, naming the record?
 3. Plant a record whose `src.files` pointer no longer resolves. After a stage's step 1, does its `_index.md` line read `(decided, stale)`?
 4. Plant an owner correction. Does capture write a signal, a fresh run of `memory/01_write/` write a lesson with `check.md` `pass`, and the session relay the report?
 5. Does `memory/01_write/` never run the capture step?
 6. With the lock held by another run id, does `lint.py --mark-stale` skip?
+7. Does `lint.py` print no `unsettled placeholder` warning? A `{B<n>: ...}` placeholder is one the skill has not settled yet (`UPSTREAM.md`, Open placeholders); the line it sits on does not work as written.
+8. person: has the owner turned off Claude Code auto memory and Codex Memories?
 
 If a step fails, fix the contract or the overlay that broke it. Do not add a "how memory works" note.
 
@@ -130,7 +135,7 @@ If a step fails, fix the contract or the overlay that broke it. Do not add a "ho
 - An agent's wording applied to the owner's references or preferences. Only the owner's verbatim correction applies; the rest goes to `proposals.md`.
 - A record deleted or moved by hand. `archive.py` moves it and rewrites its links.
 - `_index.md` edited by hand. Rerun `index.py`.
-- A credential in a signal or record. Write `see .env: {NAME}`.
+- A credential in a signal or record. Write `see .env: {NAME}`. A key that leaked anyway: rotate it first, then remove the line in a normal commit; rewrite history only if the commit was pushed where others can read it.
 - A remote on `{icmem}`: global memory leaves the machine.
 - Overlays applied without the owner's go, or `map/` scaffolded before any code fact.
 

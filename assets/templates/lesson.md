@@ -5,7 +5,7 @@ status: active
 basis: "speaker's account"
 key: "{what it governs, like python.run-command}"
 tags: [{synonyms, identifiers, symbols a future search might use}]
-src: {by: {agent}, files: [{path#symbol}], at: {set by 01_write}}
+src: {by: {agent}, files: [{path#symbol}], at: "{UTC date-time of this write}", event_at: "{the signal's event_at}"}
 ---
 # {Title: names the lesson; the file name is its slug}
 

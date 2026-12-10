@@ -1,7 +1,7 @@
-# Record types the memory form writes (icmem ADR 0013). This file is the one home of types, statuses, basis words and link verbs; record.schema.json and the shelf contracts point here.
+# Record types the memory form writes. This file is the one home of types, statuses, basis words and link verbs; record.schema.json and the shelf contracts point here.
 # Add a type: an entry here plus _templates/{template}.
-# folder:   where records of this type live (kebab-slug file names, ADR 0013)
-# statuses: the one status line's allowed values (ICM A1.9, A3.7). A change edits the record in place; git is the history
+# folder:   where records of this type live (kebab-slug file names)
+# statuses: the one status line's allowed values; how a record changes is in _meta/schema.md, Lifecycle
 # key:      required means each record of this type carries key:, and a shelf holds one decided or active record per key
 # sections: required body headings, in order, after the "# Title" heading; every record ends with "Links"
 types:
@@ -10,10 +10,10 @@ types:
   lesson:   {folder: lessons,           template: lesson.md,     statuses: [active, disputed, reverted, dead], key: required, sections: [Lesson, Applies when, Evidence]}
 # Archived statuses: a record with one of these lives in its folder's _archive/, and only these do.
 archived: [reverted, dead]
-# dead: emptied by a split or absorbed into another record. ICM's Dead class: archived, never deleted (A1.17); archive.py rewrites inbound links (A1.18).
-# Basis words (ICM A4.12, A6.3). What verified needs is in record.schema.json. stale is written by lint.py --mark-stale when a path#symbol pointer no longer resolves (A4.12 allows it; ADR 0021).
+# dead: emptied by a split or absorbed into another record: archived, never deleted; archive.py rewrites inbound links.
+# Basis words. What verified needs is in record.schema.json. stale is written by lint.py --mark-stale when a path#symbol pointer no longer resolves.
 basis: [verified, "speaker's account", not checked, needs the speaker, stale]
 # Link verbs in "## Links". Only these are typed, because a script acts on them; every other link is "related ... - {why}".
 link_types: [contradicts, related]
-# The global lesson shelf {icmem}/lessons/ uses the lesson type unchanged (ADR 0018).
-# Stage reference files and preferences files are the owner's own files, in the owner's format; the memory form edits them under ADR 0014.
+# The global lesson shelf {icmem}/lessons/ uses the lesson type unchanged.
+# Stage reference files and preferences files are the owner's own files, in the owner's format; memory/01_write/CONTEXT.md step 6 says when the memory form edits them.

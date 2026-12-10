@@ -300,7 +300,7 @@ def test_stage_contracts_wire_memory():
             assert heads == ["Inputs", "Process", "Outputs", "Check"], f"{st.name}: sections {heads} (icm-architect format)"
             inputs = text.split("## Inputs")[1].split("## ")[0]
             up = "../../" if st.parent.name == "stages" else "../"
-            for idx in (f"`{up}decisions/_index.md`", f"`{up}lessons/_index.md`", "`{icmem}/lessons/_index.md`",
+            for idx in (f"`{up}_shared/install.md`", f"`{up}decisions/_index.md`", f"`{up}lessons/_index.md`", "`{icmem}/lessons/_index.md`",
                         "`{icmem}/preferences.md`", f"`{up}_shared/preferences.md`"):
                 assert idx in inputs, f"{st.name}: Inputs must list {idx}"
             steps = [l for l in text.split("## Process")[1].split("## ")[0].splitlines() if l[:1].isdigit()]

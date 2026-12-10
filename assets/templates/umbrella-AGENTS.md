@@ -1,6 +1,6 @@
 # icmem - the Umbrella above every project
 
-Global memory shared by every project that has the memory form (icmem ADR 0018, 0019). A local git repository: no remote and no push.
+Global memory shared by every project that has the memory form. A local git repository (the one rule, below).
 
 ## Where things live
 
@@ -19,4 +19,4 @@ Global memory shared by every project that has the memory form (icmem ADR 0018, 
 
 ## The one rule
 
-Only a project's `memory/01_write` writes here, after its Check passes. Nothing here is pushed.
+Only a project's `memory/01_write` writes here, after its Check passes. This repository has no remote and nothing here is pushed: global memory stays on this machine.

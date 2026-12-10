@@ -2,6 +2,14 @@
 
 This repository is a fork of `RinDig/icm-architect`. It adds the memory form and touches upstream text only where the patch list below says. Sync procedure: icmem ADR 0017, Consequences.
 
+The Basis column and the ADR ids on this page name decision records in the icmem design repository, where the memory form was designed. They are provenance for whoever maintains this fork; nothing an installed skill or a workspace does depends on them, and the files a workspace receives cite only the skill's own files.
+
+## Installing this fork
+
+From a clone, run from the repository root:
+`git archive --prefix=icm-architect/ HEAD | tar -x -C <skills dir>`
+This leaves out `dev/`, the fork's own workspace (its tests and records), and `.gitattributes`, both export-ignored. Copying the folder, or installing from the Git URL as `README.md` describes, carries `dev/` along: delete `<skills dir>/icm-architect/dev/` after such an install. `dev/_tools/tests/` builds its test workspace from the copy table in `references/memory.md`.
+
 ## Fork point
 
 - Upstream: `https://github.com/RinDig/icm-architect`
@@ -53,11 +61,18 @@ c0c4c6f988604158869d9c0ccd1cf6fc1d78af49f11dbca1d927dbf95443d959  scripts/quotes
 
 Every other fork file is added, not patched, and sits outside the hash block above.
 
+## Open placeholders
+
+Two lines ship with a `{B<n>: ...}` placeholder that the fork's maintainer has not settled. `lint.py` prints each one it finds in a workspace as a warning, and the memory walk test (`references/memory.md`, item 7) asks about it.
+
+- `{B2: permission flags}` in `assets/templates/memory-CONTEXT.md`: the flags `claude -p` and `codex exec` need to write and commit without a person at the prompt. Until it is settled, the runner lines do not work as written; use the No CLI route there.
+- `{B4: uv on the git-hook PATH, probe at go-build}` in `references/memory.md`, Install slice 2: whether a pre-commit hook can find `uv` on Windows. Until it is settled, offer no hook that runs through `uv`.
+
 ## Known upstream drift, not edited
 
 Each item below is left as upstream wrote it, to keep upstream syncs cheap (icmem ADR 0017).
 
 - `README.md` and `references/forms.md` (its `Contents:` line) still name five forms. The memory form is listed only in `SKILL.md`.
 - Upstream files that hold em dashes: `references/forms.md`, `references/system-map.md`, `references/bundle-from-sources.md`, `assets/templates/context-map-node.md`, `assets/templates/context-map-schema.md`, `assets/templates/questionnaire.md`, `scripts/viz.py`. The fork's em-dash test covers only files the fork added.
-- `scripts/links.py` run on this repository reports `assets/templates/entry.md` broken, because it skips `_templates/` but not `assets/templates/`. Run it with `--skip templates --skip dev`.
+- `scripts/links.py` run on this repository reports `assets/templates/entry.md` and the `## Inputs` paths of the memory templates (`assets/templates/memory-*.md`) broken, because it skips `_templates/` but not `assets/templates/`, and those paths resolve only once a template is copied into a workspace. Run it with `--skip templates --skip dev`.
 - `scripts/quotes.py` stays unmodified. The memory form needs no edit to it (icmem ADR 0021, "What goes"). It checks no quote in lesson Evidence, which is a `>` block with no source key.

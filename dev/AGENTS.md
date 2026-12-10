@@ -28,7 +28,7 @@ The fork's own ICM workspace: it builds and verifies the memory form in the skil
 | asked for status | scan `*/output/`, any `check.md`, and `decisions/_index.md` for open questions | report what exists |
 | finished a task outside any stage | `_shared/memory-capture.md` | its Check passes |
 | the owner corrected you | `_shared/memory-capture.md` | its Check passes |
-| `memory/signals/` holds a file outside `_archive/` (no CLI ran it) | `memory/01_write/CONTEXT.md` | its Check passes |
+| `memory/signals/` holds a `.md` file (no CLI ran it) | `memory/01_write/CONTEXT.md` | its Check passes |
 
 Do NOT load: `lessons/_archive/`, `decisions/_archive/`, `_templates/`, `_tools/` source.
 

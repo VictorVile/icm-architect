@@ -24,16 +24,16 @@
     },
     "status": {
       "type": "string",
-      "description": "On disk (ICM A1.9). Allowed values per type are in types.yaml"
+      "description": "The one status line, on disk. Allowed values per type are in types.yaml"
     },
     "basis": {
       "type": "string",
-      "description": "One of basis: in types.yaml (ICM A4.12, A6.3). stale is written by lint.py --mark-stale (ADR 0021)"
+      "description": "One of basis: in types.yaml. stale is written by lint.py --mark-stale"
     },
     "key": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9./-]+$",
-      "description": "Which types require it: types.yaml. One decided or active record per key; a change edits it in place"
+      "description": "Which types require it: types.yaml. One decided or active record per key"
     },
     "tags": {
       "type": "array",
@@ -69,11 +69,11 @@
             "type": "string",
             "pattern": "^[^@#\\s]+(#[A-Za-z_][A-Za-z0-9_.:]*)?$"
           },
-          "description": "Pointers path#symbol, relative to the workspace root; never a copy (ADR 0021). lint.py --mark-stale writes stale when one no longer resolves"
+          "description": "Pointers path#symbol, relative to the workspace root; never a copy. lint.py --mark-stale writes stale when one no longer resolves"
         },
         "project": {
           "type": "string",
-          "description": "The project a global lesson came from: with commit and files, its provenance once project links leave it (ADR 0018)"
+          "description": "The project a global lesson came from: with commit and files, its provenance once project links leave it"
         },
         "cites": {
           "type": "array",
@@ -84,10 +84,10 @@
             "properties": {
               "url": {"type": "string", "pattern": "^https?://\\S+$"},
               "accessed": {"type": "string", "format": "date"},
-              "internal": {"type": "boolean", "description": "true for a non-public source (ICM B5.9's [internal] marker)"}
+              "internal": {"type": "boolean", "description": "true for a non-public source"}
             }
           },
-          "description": "Outside sources, in the one citation format (ICM A5.5). A pointer, never the source's text"
+          "description": "Outside sources, in the one citation format. A pointer, never the source's text"
         },
         "event_at": {
           "type": "string",

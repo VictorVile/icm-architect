@@ -6,7 +6,7 @@ basis: needs the speaker
 key: "{state key like money.representation}"
 blocks: [{stage folders this open question blocks; remove once decided}]
 tags: [{synonyms, identifiers, symbols a future search might use}]
-src: {by: {agent}, files: [{path#symbol}], at: {set by the capture step}}
+src: {by: {agent}, files: [{path#symbol}], at: "{UTC date-time of this write}", event_at: "{the signal's event_at}"}
 ---
 # {Title: names the decision or question; the file name is its slug}
 

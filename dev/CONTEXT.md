@@ -17,33 +17,33 @@ Product (new each run): the skill tree at `../` (method), changed by `01_build`,
 
 Status is whatever exists: a stage is complete when its `output/` holds an artifact and any `check.md` there says pass. A placeholder that only keeps the empty folder in git does not count.
 
-## Memory: recipe (A1.13)
+## Memory: recipe
 
-This section is appended to the workspace's root `CONTEXT.md`; it never replaces the owner's text. It names the recipe, the placeholders, the source choices and the recorded breaks and extensions, because ICM puts explanations in the folder's `CONTEXT.md` (A2.11) and asks that every break be written where it happens (A1.0).
-
-Memory nests ICM's own forms (A1.12): a Record library in `lessons/` for how a stage should be done, with the owner's stage `references/` changed only by proposal or the owner's correction; a System map in `map/` for code facts; a Record library in `decisions/` for decisions and open questions; `{icmem}/preferences.md` for the owner's preferences by default and `_shared/preferences.md` for project-specific ones (icmem ADR 0019). Global lessons go in the Umbrella shelf `{icmem}/lessons/` (A1.12, A3.4). Capture is the last Process step of each stage, plus the event rows in `AGENTS.md`; it only flags. A fresh reader of `memory/01_write/` writes the records, and a lesson that meets the promotion floors goes global only after that stage's Check confirms it (ADR 0018).
+Memory nests the skill's own forms: a Record library in `lessons/` for how a stage should be done (the owner's stage `references/` change only by proposal or the owner's correction); a System map in `map/` for code facts; a Record library in `decisions/` for decisions and open questions; `{icmem}/preferences.md` for the owner's preferences by default and `_shared/preferences.md` for project-specific ones. Global lessons go in the Umbrella shelf `{icmem}/lessons/`. Capture is the last Process step of each stage, plus the event rows in `AGENTS.md`; it only flags. A fresh reader of `memory/01_write/` writes the records, and a lesson that meets the promotion floors goes global only after that stage's Check confirms it. The form is described in `references/memory.md` of the icm-architect skill.
 
 ## Memory: placeholders
 
 `{icmem}` (the Umbrella path) is set once in `_shared/install.md`. `links.py` skips placeholders; `lint.py` resolves and checks them.
 
-## Memory: where ICM's two sources disagree
+## Memory: choices where icm-architect and the ICM repository differ
 
-- Entry file: `AGENTS.md` (icm-architect).
-- Stage folders: `NN_name` (icm-architect).
-- Gate: one `## Check`; a non-person check writes `check.md` (icm-architect). No Checkpoints or Audit sections.
-- Inputs: backticked paths, working vs reference (icm-architect).
-- Size: a contract under 80 lines, a reference under 200 (ICM repo, B2.18); icm-architect gives no line limits.
+The ICM repository is github.com/RinDig/Interpretable-Context-Methodology; its rules are in `_core/CONVENTIONS.md`.
+- Entry file `AGENTS.md`, stage folders `NN_name`, one `## Check` that writes `check.md`, Inputs as backticked paths: icm-architect's.
+- Size: a contract under 80 lines, a reference under 200: the ICM repository's, since icm-architect gives no line limits.
 
-## Memory: breaks from ICM (A1.0)
+## Memory: breaks from the skill's rules
 
-- Promotion by floors and a small-model Check, no count and no person gate: departs from A3.23 and A3.22 (ADR 0018).
-- A hardened lesson is deleted when its rule moves into the owner's reference: departs from A1.17's "never delete", so the rule keeps one home; git keeps the lesson.
+- Promotion to global by floors and a small-model Check, with no count and no person gate, against `references/forms.md` (Context map: "The person stays the approval check", "Patterns require three independent occurrences").
+- A hardened lesson is deleted when its rule moves into the owner's reference, against "propose `_archive/`, never delete" (SKILL.md, Restructure mode, step 3), so the rule keeps one home; git keeps the lesson.
+- Signals are deleted once handled, never committed: they are run outputs, and each one's evidence lives in the record it became; the committed `memory/01_write/output/report.md` names each signal and where it went.
+- The capture step's Check writes no `check.md`: capture is a step inside the calling stage, not a stage, so a fail stops its hand-off and the reply says why.
+- `_shared/memory-capture.md` points into `memory/01_write/output/` for the report it relays: a factory file reading a stage's output, so the session can tell the owner what was written.
+- A stage's step 1 (`lint.py --mark-stale`) may commit, though the stage has not finished: only the `basis: stale` lines and the `_index.md` lines they change.
 
 ## Memory: extensions (outside ICM)
 
-- `lint.py --secrets`: ICM has no pattern scan for unknown secrets (ADR 0015).
-- `lint.py --mark-stale`: writes `basis: stale` when a record's `path#symbol` pointer no longer resolves (ADR 0021). Records never copy code, so a broken pointer is the only way one goes stale.
-- `index.py` (fork edit, ADR 0021): the `_index.md` line shows the basis when it is `stale` or `not checked`.
-- Check parts: a `## Check` may hold ordered parts, each naming its checker; still one gate per stage (ADR 0017, A1.6, A2.5). The grammar is stated in SKILL.md.
-- Concurrency: exclusive create, a lock held for the whole of `memory/01_write`, `merge=union` on `_index.md` and `proposals.md`, read-only sibling worktrees. ICM says this is outside its range (B1.8, A1.26).
+- `lint.py --secrets`: a pattern scan for unknown secrets, which ICM does not have.
+- `lint.py --mark-stale`: writes `basis: stale` when a record's `path#symbol` pointer no longer resolves, and rebuilds that shelf's `_index.md`. Records never copy code, so a broken pointer is the only way one goes stale.
+- `index.py` (an icm-architect fork edit): the `_index.md` line shows the basis when it is `stale` or `not checked`.
+- Check parts: a `## Check` may hold ordered parts, each naming its checker; still one gate per stage. The grammar is stated in the icm-architect skill's SKILL.md, under Check parts.
+- Concurrency: exclusive create, a lock held for the whole of `memory/01_write`, `merge=union` on the memory `_index.md` files and `proposals.md`, read-only sibling worktrees. ICM leaves concurrency out of its range.
