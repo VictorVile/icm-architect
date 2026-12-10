@@ -10,3 +10,10 @@ Judgment-only edits to the owner's files (icmem ADR 0014). `memory/01_write` lis
 {the change}
 ```
 -->
+
+## {icmem}/preferences.md: add "If the plan is wrong, follow the design of record and report it."
+- Evidence: the coordinator's WP5 brief, "Rules (Sy's)", verbatim: "If the plan is wrong, follow the design of record and report it." The coordinator's words for Sy's rule, not Sy's own message, so it waits for Sy (icmem ADR 0014). Instance: the plan followed icmem ADR 0021 over the brief on `quotes.py` (`../UPSTREAM.md`, "Known upstream drift").
+- Basis: speaker's account
+```diff
++- If the plan is wrong, follow the design of record and report it.
+```

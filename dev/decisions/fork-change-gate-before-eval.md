@@ -1,0 +1,25 @@
+---
+type: decision
+description: "Open: how are fork changes gated until the B3 eval scenarios exist and the E1 gate can run?"
+status: open
+basis: needs the speaker
+key: fork.change-gate
+blocks: [02_verify]
+tags: [eval, gate, b3, e1, branch, merge, needs-sy-3]
+src: {by: claude-code, at: "2026-12-10T20:04:48Z", commit: ed6a72e}
+---
+# Fork change gate before eval
+
+## Decision
+Open: the eval gate cannot run until the B3 scenarios exist. How are fork changes gated until then? The build uses this default: all work stays on the local branch `claude/project-thread-q8oj6s`, and nothing merges to the fork's default branch until E1 runs.
+
+## Context
+Needs Sy item 3 of the build plan. The eval stays in the icmem repository's `eval/`, not in this fork.
+
+## Rejected
+- none yet: the question is open.
+
+## Consequences
+- Blocks `02_verify` until Sy answers; `02_verify`'s Check keeps its `{B3: ...}` person part until the scenarios exist.
+
+## Links
