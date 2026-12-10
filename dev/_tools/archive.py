@@ -17,13 +17,15 @@ an error, and nothing changes. Inbound links are found by running links.py --gra
 script) over the git repository that holds the record, plus the records already in that _archive/,
 which links.py skips. Each markdown link to the record is rewritten to the archived path, so it
 keeps resolving; the record's own relative links are rewritten for its new folder. A file that
-links to the record in any other way stops the run before anything is written. The shelf's
+links to the record in any other way, such as a backticked path in a contract's Inputs list
+(links.py checks those, but its graph holds only markdown links), stops the run before anything
+is written: a contract's Inputs are the owner's to change. The shelf's
 _index.md is rebuilt with index.py, which skips _archive/.
 
 It acts only inside the repository that holds the record: a link from another repository, such
 as a project's {icmem} path to a global lesson, is not rewritten (lint.py checks those paths).
 It does not commit: git status shows the move and the rewritten files, and the run that called
-it commits them once (memory/01_write, step 8).
+it commits them once (memory/01_write, its commit step).
 """
 import json
 import os
@@ -159,6 +161,32 @@ def inbound(repo, record, dest_dir):
     return sorted(found)
 
 
+SKIP = {"node_modules", "_archive", "_templates", "raw"}  # links.py's list
+HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+TICK = re.compile(r"`([^`\s]+)`")
+
+
+def input_referrers(repo, record):
+    """Files whose Inputs list names record as a backticked path, resolved as links.py resolves it:
+    relative to the file, or to the root links.py ran on."""
+    found = []
+    for f in sorted(repo.rglob("*.md")):
+        if any(p.startswith(".") or p in SKIP for p in f.relative_to(repo).parts[:-1]) or not f.is_file():
+            continue
+        in_inputs = False
+        for line, outside in lines_outside_fences(f.read_text(encoding="utf-8", errors="replace")):
+            h = HEADING.match(line.rstrip("\r\n"))
+            if outside and h:
+                in_inputs = h.group(2).strip().lower() == "inputs"
+                continue
+            if outside and in_inputs and re.match(r"\s*[-*]\s", line):
+                for m in TICK.finditer(line):
+                    if record in ((f.parent / m.group(1)).resolve(), (repo / m.group(1)).resolve()):
+                        found.append(f)
+                        break
+    return found
+
+
 def replace(path, text):
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     fd = os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
@@ -205,6 +233,11 @@ def main():
     try:
         moved = relink(with_status(text, status), record.parent, dest.parent, lambda p: p)[0]
         index = (record.parent / "_index.md").resolve()
+        listed = input_referrers(repo, record)
+        if listed:
+            for f in listed:
+                print(f"{f.relative_to(repo).as_posix()}: lists {name} in its Inputs; that contract changes first; nothing changed")
+            return 1
         edits = {}
         for f in inbound(repo, record, dest.parent):
             if f == index:

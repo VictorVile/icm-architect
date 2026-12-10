@@ -5,7 +5,7 @@ against record.schema.json; status is allowed for its type; file name is a kebab
 with "# Title"; the type's sections appear in order and end with "## Links"; every link line uses a
 verb from types.yaml, and "related" carries a why-clause. Only archived statuses live in
 _archive/. An open decision has basis "needs the speaker", and only open records carry blocks:.
-Every stage contract lists the five memory Inputs, starts Process with lint.py --mark-stale, ends
+Every stage contract lists the six memory Inputs, starts Process with lint.py --mark-stale, ends
 it with the capture step, and carries the standing open-question part in its Check.
 memory/01_write never runs capture, takes the lock first, and every Check part names its checker.
 
@@ -106,7 +106,7 @@ SAMPLES = {
         'src: {by: codex, at: "2026-12-10T00:00:00Z", files: [_tools/index.py#main]}',
         "Index script", [("Shape", "One function."), ("Hits", "- every _index.md"), ("Does not hit", "- records"),
                          ("Looks like but is not", "- links.py")]),
-    "memory/signals/20261210T000000Z-claude-code.md": f"signal: correction\nstage: 01_build\ncommit: abcdef1\n\n> {SIGNAL}\n",
+    "memory/signals/20261210T000000Z-claude-code.md": f"signal: correction\nstage: 01_build\ncommit: abcdef1\nevent_at: \"2026-12-10T00:00:00Z\"\n\n> {SIGNAL}\n",
     "memory/01_write/output/global/quote-paths-with-spaces.md": record(
         'type: lesson\ndescription: "Quote a path that holds a space"\nstatus: active\nbasis: "speaker\'s account"\n'
         'key: shell.quote-paths\nsrc: {by: claude-code, at: "2026-12-10T00:00:00Z", project: scaffold, commit: abcdef1}',
@@ -480,6 +480,9 @@ def test_schema_checker_agrees_with_jsonschema():
             continue
         instances += mutations(LINT.parse_yaml(text))
     assert len(instances) > 100
+    # python-jsonschema reads "pattern" with re.search, whose $ also matches before a final newline;
+    # ECMA-262's $ does not, and lint.py follows ECMA (the pattern-trailing-newline fault checks it)
+    instances = [fm for fm in instances if not any(isinstance(v, str) and v.endswith("\n") for v in fm.values())]
     for fm in instances:
         mine = not LINT.validate(fm, S)
         theirs = validator.is_valid(fm)
@@ -557,6 +560,19 @@ FAULTS = {
                               "outside the frontmatter subset"),
     "outside-block-list": ("lessons/run-python-through-uv.md",
                            SAMPLES["lessons/run-python-through-uv.md"].replace("tags: [uv]", "tags:\n  - uv"), "outside the frontmatter subset"),
+    "pattern-trailing-newline": ("lessons/run-python-through-uv.md",
+                                 SAMPLES["lessons/run-python-through-uv.md"].replace('description: "Run tools through uv"', 'description: "Run tools through uv\\n"'),
+                                 "does not match"),
+    "install-line-missing": ("_shared/install.md", "# Install answers\n\nNo answers here.\n", "has no - `{icmem}`: line"),
+    "template-placeholder-left": ("lessons/run-python-through-uv.md",
+                                  SAMPLES["lessons/run-python-through-uv.md"].replace("Running a tool.", "{the situation that triggers it}"),
+                                  "template placeholder {the situation that triggers it} is still there"),
+    "keep-out-unfilled": ("_meta/keep-out.txt", "# names\n{a name}\n", "the template line {a name} is still there"),
+    "signal-shape": ("memory/signals/20261210T000001Z-codex.md", "signal: correction\nstage: 01_build\nevent_at: 2026-12-10\n\n> x\n",
+                     "a signal needs a commit: line"),
+    "file-suffix-capitals": ("lessons/run-python-elsewhere.MD",
+                             SAMPLES["lessons/run-python-through-uv.md"].replace("python.run-command", "python.elsewhere").replace("# Run python through uv", "# Run python elsewhere"),
+                             "lowercase kebab slug"),
     "outside-anchor": ("lessons/run-python-through-uv.md",
                        SAMPLES["lessons/run-python-through-uv.md"].replace("tags: [uv]", "tags: &t [uv]"), "outside the frontmatter subset"),
 }
@@ -582,10 +598,53 @@ def test_lint_fails_on_each_fault():
         assert expected in out, f"{name}: expected {expected!r} in\n{out}"
 
 
+def test_lint_warns_on_unsettled_placeholder():
+    code, out = lint(base())
+    assert code == 0 and "warning: memory/CONTEXT.md:" in out and "unsettled placeholder {B2: permission flags}" in out, out
+
+
+def test_lint_fails_on_non_utf8_record():
+    ws = fresh()
+    path = ws / "lessons/run-python-through-uv.md"
+    path.write_bytes(path.read_bytes().replace(b"Use uv.", b"Use uv \xe9."))
+    code, out = lint(ws)
+    assert code == 1 and "lessons/run-python-through-uv.md: not UTF-8 text" in out, out
+
+
+def test_lint_reports_bad_input_without_a_traceback():
+    cases = {
+        "types-as-list": ("_meta/types.yaml", "types: [x]\narchived: [dead]\nbasis: [x]\nlink_types: [related]\n"),
+        "types-empty": ("_meta/types.yaml", "types:\narchived: [dead]\nbasis: [x]\nlink_types: [related]\n"),
+        "basis-as-string": ("_meta/types.yaml", (FORK / "assets/templates/types.yaml").read_text(encoding="utf-8")
+                            .replace("basis: [verified, \"speaker's account\", not checked, needs the speaker, stale]", "basis: \"verified, speaker\"")),
+        "schema-properties-list": ("_meta/record.schema.json", json.dumps({"$schema": LINT.SCHEMA_URI, "properties": []})),
+        "deep-nesting": ("lessons/run-python-through-uv.md", SAMPLES["lessons/run-python-through-uv.md"].replace("tags: [uv]", "tags: " + "[" * 5000)),
+    }
+    for name, (relpath, text) in cases.items():
+        ws = fresh()
+        (ws / relpath).write_text(text, encoding="utf-8")
+        code, out = lint(ws)
+        assert code == 1 and "Traceback" not in out, f"{name}: {out}"
+    ws = fresh()
+    (ws / "01_build/dir.md").mkdir()
+    (ws / "01_build/gone.md").symlink_to(ws / "nowhere.md")
+    code, out = lint(ws)
+    assert "Traceback" not in out, out
+    (ws / LINT.LOCK).mkdir()
+    (ws / LINT.LOCK / "owner.json").write_text("[1]", encoding="utf-8")
+    code, out = lint(ws, "--mark-stale", "--run", "x")
+    assert code == 0 and "skipped" in out and "Traceback" not in out, out
+
+
 def test_blocked():
     ws = base()
     code, out = lint(ws, "--blocked", "01_build")
     assert code == 1 and "blocked on decisions/fork-workspace-folder.md" in out, out
+    for spelled in ("./01_build", "01_build/"):
+        code, out = lint(ws, "--blocked", spelled)
+        assert code == 1 and "blocked on decisions/fork-workspace-folder.md" in out, f"{spelled}: {out}"
+    r = run([sys.executable, "-I", str(ws / "_tools/lint.py"), "--blocked", "--run", "x"], ws)
+    assert r.returncode == 1 and "Traceback" not in r.stderr and "blocked on" not in r.stdout, r.stdout + r.stderr
     code, out = lint(ws, "--blocked", "02_other")
     assert code == 0, out
 
@@ -617,6 +676,21 @@ def test_secrets_builtin_list():
     (icmem_of(ws) / "preferences.md").write_text("- " + secret_samples()["github-pat"] + "\n", encoding="utf-8")
     code, out = lint(ws, "--secrets", env={"PATH": "/usr/bin:/bin"})
     assert code == 1 and "preferences.md:1: matches github-pat" in out, out
+
+
+def test_secrets_scan_staged_content():
+    ws = fresh()
+    note = ws / "lessons/note.txt"
+    note.write_text(secret_samples()["github-pat"] + "\n", encoding="utf-8")
+    run(["git", "add", "lessons/note.txt"], ws, check=True)
+    note.write_text("nothing here now\n", encoding="utf-8")
+    code, out = lint(ws, "--secrets", env={"PATH": "/usr/bin:/bin"})
+    assert code == 1 and "lessons/note.txt (staged):1: matches github-pat" in out, out
+    (ws / "lessons/wide.txt").write_bytes(secret_samples()["github-pat"].encode("utf-16"))
+    run(["git", "reset", "-q"], ws, check=True)
+    note.unlink()
+    code, out = lint(ws, "--secrets", env={"PATH": "/usr/bin:/bin"})
+    assert code == 1 and "wide.txt:1: matches github-pat" in out, out
 
 
 def test_secret_patterns_quiet_on_this_repository():
@@ -669,10 +743,34 @@ def test_mark_stale():
     assert "Sources: decisions/pointer-check.md" in log, log
     assert not run(["git", "status", "--porcelain", "--", "decisions"], ws, check=True).stdout.strip()
     assert not (ws / LINT.LOCK).exists(), "the lock is released"
+    # the stage reads the index right after its step 1: the line shows stale with no other step run
+    assert "](pointer-check.md) - A pointer (decided, stale)" in (ws / "decisions/_index.md").read_text(encoding="utf-8")
+    assert "Sources: decisions/pointer-check.md, decisions/_index.md" in log, log
+    assert not run(["git", "status", "--porcelain"], ws, check=True).stdout.strip(), "the index is committed with the basis line"
     code, out = lint(ws, "--mark-stale")
     assert code == 0 and "warning: already stale" in out, out
-    run([sys.executable, "-I", str(ws / "_tools/index.py"), "decisions"], ws, check=True)
-    assert "(decided, stale)" in (ws / "decisions/_index.md").read_text(encoding="utf-8")
+
+
+def test_mark_stale_rebuilds_an_index_left_behind():
+    ws = fresh()
+    path = stale_record(ws, "_tools/gone.py#f")
+    path.write_text(path.read_text(encoding="utf-8").replace("basis: not checked", "basis: stale"), encoding="utf-8")
+    commit_all(ws)  # stale on disk, but its _index.md line was never rebuilt
+    assert "(decided, stale)" not in (ws / "decisions/_index.md").read_text(encoding="utf-8")
+    code, out = lint(ws, "--mark-stale")
+    assert code == 0 and "(decided, stale)" in (ws / "decisions/_index.md").read_text(encoding="utf-8"), out
+    assert not run(["git", "status", "--porcelain"], ws, check=True).stdout.strip(), out
+
+
+def test_mark_stale_keeps_crlf_and_run_needs_a_lock():
+    ws = fresh()
+    path = stale_record(ws, "_tools/gone.py#f")
+    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+    commit_all(ws)
+    code, out = lint(ws, "--mark-stale", "--run", "nobody")
+    assert code == 1 and "no memory/01_write run holds the lock" in out and not (ws / LINT.LOCK).exists(), out
+    code, out = lint(ws, "--mark-stale")
+    assert code == 0 and b"basis: stale\r\n" in path.read_bytes() and b"\n\n" not in path.read_bytes(), out
 
 
 def test_mark_stale_lock_and_run():
@@ -749,6 +847,18 @@ def test_archive_reverted_lesson():
     assert run([sys.executable, "-I", str(ws / "_tools/links.py")], ws).returncode == 0
     code, out = lint(ws)
     assert code == 0, out
+
+
+def test_archive_refuses_a_record_named_in_inputs():
+    ws = fresh()
+    stage = ws / "01_build/CONTEXT.md"
+    stage.write_text(stage.read_text(encoding="utf-8").replace(
+        "## Inputs\n", "## Inputs\n- Reference (every run): `../decisions/integer-cents-for-money.md`\n"), encoding="utf-8")
+    commit_all(ws)
+    code, out = archive(ws, "decisions/integer-cents-for-money.md", "--dead")
+    assert code == 1 and "01_build/CONTEXT.md: lists decisions/integer-cents-for-money.md in its Inputs" in out, out
+    assert not status_of(ws), "nothing changed"
+    assert run([sys.executable, "-I", str(ws / "_tools/links.py")], ws).returncode == 0
 
 
 def test_archive_dead_decision_and_refusals():

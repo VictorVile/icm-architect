@@ -6,8 +6,9 @@
 WS must not exist yet or be empty. DIR is the Umbrella; it defaults to WS-icmem next to WS. The
 mapping from template to workspace file is the copy table in references/memory.md, its one home;
 this script only reads it. A "merge" row needs the owner's files, so the scaffold writes a
-minimal owner workspace first: AGENTS.md, CONTEXT.md and one stage, 01_build. Then it sets
-{icmem} in _shared/install.md, builds the _index.md files with _tools/index.py, and makes each
+minimal owner workspace first: AGENTS.md, CONTEXT.md and one stage, 01_build. Then it writes
+the install's slice 1 answers: {icmem} in _shared/install.md and sample names in place of the
+template lines of _meta/keep-out.txt; builds the _index.md files with _tools/index.py, and makes each
 of WS and DIR a git repository with one commit. Dev-only: never shipped. Standard library only.
 """
 import re
@@ -43,12 +44,13 @@ def stage_contract(lines_md):
     first = next(l for l in sections["Process"].splitlines() if l.startswith("1. "))
     last = next(l for l in sections["Process"].splitlines() if "memory-capture.md" in l and l.startswith("- "))
     check = next(l for l in sections["Check"].splitlines() if l.startswith("1. "))
+    outputs = [l for l in sections.get("Outputs", "").splitlines() if l.startswith("- ")]
     return "\n".join([
         f"# {STAGE} - build one thing", "", "One job: build the thing the run asks for.", "",
         "## Inputs", *inputs, "- Working (this run): `output/`", "",
         "## Process", first, "2. If a reference input is missing or empty, stop and say which.",
         "3. Build the thing into `output/`.", "4. " + last[2:], "",
-        "## Outputs", "- the thing -> `output/`", "",
+        "## Outputs", "- the thing -> `output/`", *outputs, "",
         "## Check", check.replace("{NN}_{stage-name}", STAGE),
         "2. person: the owner reads `output/`.", "",
     ])
@@ -92,8 +94,8 @@ def main():
         if how == "copy":
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text, encoding="utf-8")
-        elif how == "append":
-            with target.open("a", encoding="utf-8") as out:
+        elif template in ("memory-gitignore.txt", "memory-gitattributes.txt"):
+            with target.open("a", encoding="utf-8") as out:  # made if missing
                 out.write(text)
         elif template == "memory-entry-rows.md":
             rows = text[text.index("## Where things live"):]
@@ -111,6 +113,9 @@ def main():
     text = re.sub(r"^(- `\{icmem\}`: )`[^`]*`", lambda m: m.group(1) + f"`{icmem.as_posix()}`",
                   install.read_text(encoding="utf-8"), flags=re.M)
     install.write_text(text, encoding="utf-8")
+    keep = ws / "_meta/keep-out.txt"
+    lines = [l for l in keep.read_text(encoding="utf-8").splitlines() if not re.fullmatch(r"\{[^}]*\}", l.strip())]
+    keep.write_text("\n".join(lines + ["Jane Example", "Example Client Ltd"]) + "\n", encoding="utf-8")
     py = [sys.executable, "-I", str(ws / "_tools/index.py")]
     subprocess.run(py + ["decisions", "lessons"], cwd=ws, check=True, capture_output=True)
     subprocess.run(py + [str(icmem / "lessons")], cwd=ws, check=True, capture_output=True)

@@ -7,7 +7,7 @@
 
 Copy to _tools/ in a workspace that has the memory form and run from the workspace root:
     python -I _tools/lint.py [ROOT]                       the record checks below
-    python -I _tools/lint.py [ROOT] --secrets             pattern scan of changed files
+    python -I _tools/lint.py [ROOT] --secrets             pattern scan of changed and staged files
     python -I _tools/lint.py [ROOT] --mark-stale [--run ID]
     python -I _tools/lint.py [ROOT] --blocked STAGE
 ROOT defaults to the folder that holds _tools/. Standard library only.
@@ -17,17 +17,23 @@ link verbs) and _meta/record.schema.json (field shapes); this script holds none 
 Records are the .md files in each types.yaml folder and its _archive/, the lesson drafts in
 memory/01_write/output/global/, and {icmem}/lessons/ when _shared/install.md sets {icmem}.
 
-The default run checks, per record: the frontmatter against the schema; type, status per type,
-basis and key: required from types.yaml; archived statuses live in _archive/ and only they do;
-"# Title", then the type's sections in order, ending "## Links"; each link line is
+The default run checks, per record: UTF-8 text; the frontmatter against the schema, a pattern
+matching the whole value (a trailing newline does not pass "$"); type, status per type, basis and
+key: required from types.yaml; archived statuses live in _archive/ and only they do; "# Title",
+then the type's sections in order, ending "## Links"; each link line is
 "- contradicts [T](path)" or "- related [T](path) - why", with no em dash and no link into a stage
-folder NN_*/; a lowercase kebab file name; no title whose slug is another record's file name in
-the same shelf; one decided or active record per key in a shelf; an open record has basis
-"needs the speaker" and every stage in its blocks: exists; only an open record has blocks:.
-Across the workspace: every install answer in _shared/install.md is set, and each {name} path it
-defines, in backticks or in a link, exists; no line of _shared/preferences.md is identical to one
-of {icmem}/preferences.md; every AGENTS.md has 60 lines or fewer; every absolute path is under
-260 characters; each draft lesson's Evidence quote appears verbatim in a file in memory/signals/.
+folder NN_*/; a lowercase kebab file name ending .md; no {placeholder} of the type's template left
+unfilled outside backticks; no title whose slug is another record's file name in the same shelf;
+one decided or active record per key in a shelf; an open record has basis "needs the speaker"
+and every stage in its blocks: exists; only an open record has blocks:.
+Across the workspace: every install answer in _shared/install.md is set; each {name}/ path, in
+backticks or in a link, has an answer there and exists; _meta/keep-out.txt holds no template
+{placeholder} line; each file in memory/signals/ has the signal shape (signal:, stage:, commit:,
+event_at: as a date-time, and a "> " evidence line); no line of _shared/preferences.md is
+identical to one of {icmem}/preferences.md; every AGENTS.md has 60 lines or fewer; every absolute
+path is under 260 characters; each draft lesson's Evidence quote appears verbatim in a file in
+memory/signals/. A {B<n>: ...} placeholder left in a contract is printed as a warning: that line
+does not work until it is filled.
 
 Frontmatter and types.yaml are read by a small reader for a declared YAML subset: key: value
 lines; quoted and plain scalars; flow [...] and {...}, nested, on one line; trailing # comments;
@@ -36,17 +42,20 @@ frontmatter subset", as does a plain scalar YAML 1.1 would read as a date, numbe
 (quote it). The schema check knows only the keywords record.schema.json uses; any other fails.
 
 --secrets scans the files git reports changed (git status, untracked included) in the workspace
-and in {icmem}. It runs gitleaks with its default rules when gitleaks is on PATH; any non-zero
-exit, a leak or an error, fails. Otherwise it uses the built-in list in SECRETS. A hit names the
-file, line and rule, never the text. A scan that can't run fails (icmem ADR 0015).
+and in {icmem}, and the staged copy of each file whose staged text differs from the working copy.
+It runs gitleaks with its default rules when gitleaks is on PATH; any non-zero exit, a leak or an
+error, fails. Otherwise it uses the built-in list in SECRETS. A hit names the file, line and rule,
+never the text. A scan that can't run fails.
 
 --mark-stale writes "basis: stale" on each record (types.yaml folders, not _archive/) whose
 src.files pointer path#symbol no longer resolves: the file must exist and the symbol appear in it
-as a whole word (icmem ADR 0021). A record already stale is a warning. It holds the memory/01_write
-lock (.icmem-lock/ at ROOT) while it runs: with --run ID it runs inside the 01_write run with that
-id; with no lock it takes the lock and commits the changed basis: lines with a Sources: trailer;
-with the lock held by another run it prints "skipped" and exits 0. A record that can't be read or
-written exits 1; a held file is reported, never retried.
+as a whole word. It then rebuilds the _index.md of each shelf it marked with index.py (beside this
+script), so the stage that runs it reads "(status, stale)" there. A record already stale is a
+warning. It holds the memory/01_write lock (.icmem-lock/ at ROOT) while it runs: with --run ID it
+runs inside the 01_write run with that id and commits nothing; with no lock it takes the lock and
+commits the changed basis: lines and the rebuilt _index.md files with a Sources: trailer; with the
+lock held by another run it prints "skipped" and exits 0. A record that can't be read or written
+exits 1; a held file is reported, never retried.
 
 --blocked STAGE prints "blocked on <path>" for each open record whose blocks: names STAGE, and
 exits 1 if there is any.
@@ -59,6 +68,8 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
+import urllib.parse
 from pathlib import Path
 
 try:
@@ -69,9 +80,10 @@ except Exception:
 NOT_NOTES = {"_index.md", "index.md", "log.md", "context.md", "agents.md", "claude.md", "gemini.md"}
 SKIP = {"node_modules", "_archive", "_templates", "raw", "_tools"}  # links.py's list, plus _tools/
 LOCK = ".icmem-lock"
-LIVE = {"decided", "active"}  # one record per key in these statuses (icmem SPEC 8)
-AGENTS_MAX = 60  # ICM A1.2 "under ~60 lines"; the skeleton test's cutoff is <= 60 (plan G10)
-MAX_PATH = 260  # Win32 MAX_PATH counts the terminating NUL, so a path must stay under it (plan G11)
+LIVE = {"decided", "active"}  # one record per key in these statuses (_meta/schema.md, Every record, item 2)
+AGENTS_MAX = 60  # SKILL.md invariant 2: the entry file stays "Under ~60 lines"; read as 60 or fewer
+MAX_PATH = 260  # Win32 MAX_PATH, which counts the terminating NUL, so a path stays under it:
+# https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_LINE = re.compile(r"^- (\S+) \[[^\]]+\]\(([^)]+)\)( - .+)?$")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
@@ -80,7 +92,7 @@ INSTALL = re.compile(r"^\s*-\s+`\{([A-Za-z0-9_-]+)\}`:\s*`([^`]*)`")
 EM_DASH = "\u2014"
 SCHEMA_URI = "https://json-schema.org/draft/2020-12/schema"
 
-# Built-in secret patterns, used only when gitleaks is not on PATH (icmem ADR 0015, plan G38).
+# Built-in secret patterns, used only when gitleaks is not on PATH.
 # Each regex is copied unchanged from gitleaks' default config, MIT licence, rule id as named,
 # https://github.com/gitleaks/gitleaks/blob/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c/config/gitleaks.toml
 # Its lengths are the rule's own. Rules whose regex Python can't compile unchanged are left out.
@@ -110,8 +122,8 @@ SECRETS = {
     # RFC 7468 section 2: a PEM encapsulation boundary; the label ends in PRIVATE KEY. Written with
     # -{5} so this line does not match itself.
     "pem-private-key (RFC 7468)": r"-{5}BEGIN [ -~]*PRIVATE KEY-{5}",
-    # icmem ADR 0015 item 3 names `KEY=` and `TOKEN=` assignments; a {placeholder}, <x> or $VAR value is not one.
-    "key-or-token-assignment (ADR 0015)": r"""\b[A-Z0-9_]*(?:KEY|TOKEN)\s*=\s*['"]?[^\s'"\x60{<$]""",
+    # A credential assigned to a name ending KEY or TOKEN, the shape a .env line has; a {placeholder}, <x> or $VAR value is not one.
+    "key-or-token-assignment": r"""\b[A-Z0-9_]*(?:KEY|TOKEN)\s*=\s*['"]?[^\s'"\x60{<$]""",
     **{f"{k} (gitleaks)": v for k, v in GITLEAKS.items()},
 }
 
@@ -235,6 +247,7 @@ def node(s, i, flow):
         while j < len(s) and s[j] != '"':
             if s[j] == "\\":
                 e = s[j + 1:j + 2]
+                # YAML's \u escape takes four hex digits; D800 to DFFF are UTF-16 surrogates, not characters
                 if e == "u" and re.fullmatch(r"[0-9a-fA-F]{4}", s[j + 2:j + 6]):
                     code = int(s[j + 2:j + 6], 16)
                     if 0xD800 <= code <= 0xDFFF:
@@ -293,6 +306,13 @@ def value(s, i):
 
 def parse_yaml(text, nested=False):
     """Parse the declared subset into dicts, lists, str, int, bool and None; raise Outside."""
+    try:
+        return parse_lines(text, nested)
+    except RecursionError:
+        raise Outside("[...] or {...} nested deeper than this reader can follow") from None
+
+
+def parse_lines(text, nested):
     bad = PRINTABLE.search(text.replace("\r\n", "\n"))
     if bad:
         raise Outside(f"character {bad.group()!r} (tabs and control characters are outside)")
@@ -348,6 +368,14 @@ def schema_keywords(s, where="schema"):
     for k, v in s.items():
         if k not in CHECKS | NOTES:
             raise Outside(f"{where}: keyword {k} is not implemented")
+        shape = dict if k == "properties" else list if k in ("allOf", "required", "enum") else None
+        if shape and not isinstance(v, shape):
+            raise Outside(f"{where}: {k} must be a JSON {'object' if shape is dict else 'array'}")
+        if k == "pattern":
+            try:
+                re.compile(ecma(v))
+            except (re.error, TypeError) as e:
+                raise Outside(f"{where}: pattern {v!r} does not compile: {e}") from None
         if k == "properties":
             for p, sub in v.items():
                 schema_keywords(sub, f"{where}.{p}")
@@ -394,6 +422,25 @@ def date_ok(v, with_time):
         return False
 
 
+def ecma(pattern):
+    """A JSON Schema pattern for Python's re: ECMA-262's $ (no multiline flag) matches only at the
+    very end, where Python's $ also matches before a final newline, so each $ becomes \\Z."""
+    out, i, cls = [], 0, False
+    while i < len(pattern):
+        c = pattern[i]
+        if c == "\\":
+            out.append(pattern[i:i + 2])
+            i += 2
+            continue
+        if c == "[" and not cls:
+            cls = True
+        elif c == "]" and cls:
+            cls = False
+        out.append(r"\Z" if c == "$" and not cls else c)
+        i += 1
+    return "".join(out)
+
+
 def validate(x, s, at="frontmatter"):
     """Errors of instance x against schema s, as text lines."""
     errs = []
@@ -406,7 +453,7 @@ def validate(x, s, at="frontmatter"):
     if "const" in s and not same(x, s["const"]):
         errs.append(f"{at}: {x!r} is not {s['const']!r}")
     if isinstance(x, str):
-        if "pattern" in s and not re.search(s["pattern"], x):
+        if "pattern" in s and not re.search(ecma(s["pattern"]), x):
             errs.append(f"{at}: {x!r} does not match {s['pattern']}")
         if "format" in s and not date_ok(x, s["format"] == "date-time"):
             errs.append(f"{at}: {x!r} is not a {s['format']}")
@@ -438,6 +485,11 @@ def read(path):
     return path.read_text(encoding="utf-8-sig", errors="replace")
 
 
+def read_strict(path):
+    """A record's text, CRLF read as LF; bytes that are not UTF-8 raise ValueError, so lint and --mark-stale agree."""
+    return path.read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
+
+
 def rel(root, path):
     try:
         return path.relative_to(root).as_posix()
@@ -447,16 +499,19 @@ def rel(root, path):
 
 def rules(root):
     types = parse_yaml(read(root / "_meta/types.yaml"), nested=True)
-    for k in ("types", "archived", "basis", "link_types"):
-        if k not in types:
-            raise Outside(f"_meta/types.yaml has no {k}:")
+    if not isinstance(types.get("types"), dict) or not types["types"]:
+        raise Outside("_meta/types.yaml: types: must be a mapping of one or more types")
+    for k in ("archived", "basis", "link_types"):
+        if not (isinstance(types.get(k), list) and all(isinstance(v, str) for v in types[k])):
+            raise Outside(f"_meta/types.yaml: {k}: must be a [...] list of words")
     schema = json.loads(read(root / "_meta/record.schema.json"))
-    if schema.get("$schema") != SCHEMA_URI:
+    if not isinstance(schema, dict) or schema.get("$schema") != SCHEMA_URI:
         raise Outside(f"record.schema.json $schema is not {SCHEMA_URI}")
     schema_keywords(schema)
     for name, t in types["types"].items():
         if not (isinstance(t, dict) and isinstance(t.get("folder"), str)
-                and isinstance(t.get("statuses"), list) and isinstance(t.get("sections"), list)):
+                and isinstance(t.get("statuses"), list) and isinstance(t.get("sections"), list)
+                and all(isinstance(v, str) for v in t["statuses"] + t["sections"])):
             raise Outside(f"_meta/types.yaml: type {name} needs folder, statuses and sections")
     return types, schema
 
@@ -470,11 +525,14 @@ def install_answers(root):
     for line in read(f).splitlines():
         m = INSTALL.match(line)
         if m:
-            answers[m.group(1)] = m.group(2)
-            if "{" in m.group(2):
+            v = m.group(2)
+            if v == "~" or v.startswith("~/"):  # under the owner's home folder, which stays unwritten
+                v = Path(v).expanduser().as_posix()
+            answers[m.group(1)] = v
+            if "{" in v:
                 problems.append(f"_shared/install.md: {{{m.group(1)}}} is not set yet")
-            elif not Path(m.group(2)).is_absolute():
-                problems.append(f"_shared/install.md: {{{m.group(1)}}} is not an absolute path")
+            elif not Path(v).is_absolute():
+                problems.append(f"_shared/install.md: {{{m.group(1)}}} is neither an absolute path nor one starting ~/")
     return answers, problems
 
 
@@ -499,12 +557,16 @@ def shelves(root, types, icmem):
 
 
 def notes(folder):
-    return sorted(f for f in folder.glob("*.md")
-                  if f.name.lower() not in NOT_NOTES and not f.name.endswith(".verdict.md"))
+    """The records in folder: every *.md in any letter case, so a misnamed .MD is checked too."""
+    if not folder.is_dir():
+        return []
+    return sorted(f for f in folder.iterdir()
+                  if f.suffix.lower() == ".md" and f.name.lower() not in NOT_NOTES
+                  and not f.name.lower().endswith(".verdict.md"))
 
 
 def load(path):
-    text = read(path)
+    text = read_strict(path)
     if not text.startswith(("---\n", "---\r\n")):
         raise Outside("no frontmatter (the file must start with a --- line)")
     front, body = split(text)
@@ -552,12 +614,23 @@ def stages_of(fm):
     return [s for s in v if isinstance(s, str)] if isinstance(v, list) else []
 
 
+def fill_ins(root, t):
+    """The {placeholder} spans of the type's template in _templates/, which a record must replace."""
+    f = root / "_templates" / str(t.get("template", ""))
+    if not t.get("template") or not f.is_file():
+        return set()
+    return set(re.findall(r"\{[^{}\n]+\}", TICKS.sub("", read(f))))
+
+
 def check_record(root, path, fm, body, types, schema, expected, archived):
     p = []
     p += validate(fm, schema)
     t = types["types"].get(text_of(fm, "type"))
     if t is None:
         return p + [f"type {fm.get('type')!r} is not in _meta/types.yaml"], ""
+    text = TICKS.sub("", read(path))
+    p += [f"template placeholder {x} is still there: fill it in or delete the line"
+          for x in sorted(fill_ins(root, t)) if x in text]
     if expected and fm["type"] != expected:
         p.append(f"a {fm['type']} record in a {expected} shelf")
     if fm.get("status") not in t["statuses"]:
@@ -624,7 +697,10 @@ def lint(root):
             name = rel(root, f)
             try:
                 fm, body = load(f)
-            except (OSError, Outside) as e:
+            except UnicodeDecodeError as e:
+                problems.append(f"{name}: not UTF-8 text: {e}")
+                continue
+            except (OSError, ValueError) as e:
                 problems.append(f"{name}: outside the frontmatter subset: {e}")
                 continue
             found, title = check_record(root, f, fm, body, types, schema, expected, archived)
@@ -639,10 +715,14 @@ def lint(root):
             if shelf == root / "memory/01_write/output/global":
                 problems += [f"{name}: {x}" for x in evidence(root, body)]
     problems += placeholders(root, answers)
+    problems += keep_out(root)
+    problems += signal_shapes(root)
     problems += preferences(root, icmem)
     problems += sizes(root, icmem)
     for x in problems:
         print(x)
+    for x in open_items(root):
+        print(f"warning: {x}")
     print(f"{count} records checked, {len(problems)} problems")
     return 1 if problems else 0
 
@@ -665,17 +745,31 @@ def walk(root):
             yield Path(dirpath) / name
 
 
-def placeholders(root, answers):
-    names = {k: v for k, v in answers.items() if "{" not in v}
-    if not names:
-        return []
-    out, use = [], re.compile(r"\{(" + "|".join(map(re.escape, names)) + r")\}[^\s`'\"()<>\]]*")
+def workspace_md(root):
+    """The workspace's .md files outside dot-folders and SKIP, as links.py walks them."""
     for f in sorted(root.rglob("*.md")):
         if any(part.startswith(".") or part in SKIP for part in f.relative_to(root).parts[:-1]):
             continue
-        for line in lines_outside_fences(read(f)):
+        if f.is_file():
+            yield f
+
+
+def placeholders(root, answers):
+    names = {k: v for k, v in answers.items() if "{" not in v}
+    out, use = [], re.compile(r"\{(" + "|".join(map(re.escape, names)) + r")\}[^\s`'\"()<>\]]*") if names else None
+    for f in workspace_md(root):
+        try:
+            text = read(f)
+        except OSError as e:
+            out.append(f"{rel(root, f)}: cannot read: {e}")
+            continue
+        for line in lines_outside_fences(text):
             spans = [m.group(1) for m in TICKS.finditer(line)] + [m.group(1) for m in LINK.finditer(line)]
-            for span in spans:
+            for m in (re.match(r"\{([a-z][a-z0-9_-]*)\}/", span) for span in spans):
+                if m and m.group(1) not in answers:
+                    out.append(f"{rel(root, f)}: {{{m.group(1)}}}/ is a path, but _shared/install.md has no "
+                               f"- `{{{m.group(1)}}}`: line to set it")
+            for span in spans if use else []:
                 for m in use.finditer(span):
                     token = m.group(0).rstrip(".,;:")
                     path = names[m.group(1)] + token[len(m.group(1)) + 2:]
@@ -684,6 +778,57 @@ def placeholders(root, answers):
                     if not Path(path).exists():
                         out.append(f"{rel(root, f)}: {token} resolves to {path}, which does not exist")
     return sorted(set(out))
+
+
+def keep_out(root):
+    f = root / "_meta/keep-out.txt"
+    if not f.is_file():
+        return ["_meta/keep-out.txt: missing; the install writes the owner's names, home-folder path and client names there"]
+    return [f"_meta/keep-out.txt: the template line {l.strip()} is still there; the install replaces it "
+            f"with the owner's names, home-folder path and client names" for l in read(f).splitlines()
+            if re.fullmatch(r"\s*\{[^}]*\}\s*", l)]
+
+
+SIGNAL_KEYS = ("signal", "stage", "commit", "event_at")
+
+
+def signal_shapes(root):
+    """Each signal file: its key lines, event_at a date-time, and one '> ' evidence line (_shared/memory-capture.md)."""
+    out, folder = [], root / "memory/signals"
+    if not folder.is_dir():
+        return out
+    for f in sorted(folder.iterdir()):
+        if f.name.startswith(".") or not f.is_file():
+            continue
+        name = rel(root, f)
+        try:
+            text = read_strict(f)
+        except (OSError, ValueError) as e:
+            out.append(f"{name}: cannot read: {e}")
+            continue
+        for k in SIGNAL_KEYS:
+            m = re.search(rf"^{k}:[ \t]*(\S.*)$", text, re.M)
+            if not m:
+                out.append(f"{name}: a signal needs a {k}: line")
+            elif k == "event_at" and not date_ok(m.group(1).strip().strip('"'), True):
+                out.append(f"{name}: event_at {m.group(1).strip()!r} is not a UTC date-time")
+        if not re.search(r"^>[ \t]*\S", text, re.M):
+            out.append(f"{name}: a signal needs the evidence, verbatim, on a '> ' line")
+    return out
+
+
+def open_items(root):
+    """{B<n>: ...} placeholders the skill left for its maintainer to settle, outside backticks."""
+    out = []
+    for f in workspace_md(root):
+        try:
+            lines = read(f).splitlines()
+        except OSError:
+            continue  # placeholders() reports it
+        for n, line in enumerate(lines, 1):
+            for m in re.finditer(r"\{B\d+:[^}]*\}", TICKS.sub("", line)):
+                out.append(f"{rel(root, f)}:{n}: unsettled placeholder {m.group(0)}; this line does not work as written until it is filled")
+    return out
 
 
 def preferences(root, icmem):
@@ -709,7 +854,7 @@ def sizes(root, icmem):
             if f.name == "AGENTS.md":
                 n = len(read(f).splitlines())
                 if n > AGENTS_MAX:
-                    out.append(f"{rel(root, f)}: {n} lines; an entry file routes only, in {AGENTS_MAX} or fewer (ICM A1.2)")
+                    out.append(f"{rel(root, f)}: {n} lines; an entry file routes only, in {AGENTS_MAX} or fewer (SKILL.md invariant 2)")
     return out
 
 
@@ -726,7 +871,7 @@ def blocked(root, stage):
         for f in notes(shelf):
             try:
                 fm, _ = load(f)
-            except (OSError, Outside) as e:
+            except (OSError, ValueError) as e:
                 hits.append(f"cannot read {rel(root, f)}: {e}")
                 continue
             if fm.get("status") == "open" and stage in stages_of(fm):
@@ -741,10 +886,12 @@ def blocked(root, stage):
 # ---------------------------------------------------------------- --secrets
 
 def changed(root):
-    """Absolute paths of files git reports changed or untracked under root."""
+    """Files git reports changed or untracked under root: (path, None) for each working copy, and
+    (path, bytes) for each staged copy whose bytes differ from the working copy."""
     top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=root, capture_output=True, text=True)
     if top.returncode:
         raise OSError(top.stderr.strip() or "not a git repository")
+    top = Path(top.stdout.strip())
     st = subprocess.run(["git", "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", "."],
                         cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if st.returncode:
@@ -754,14 +901,29 @@ def changed(root):
     while i < len(items):
         entry = items[i]
         i += 1
-        if len(entry) < 4:
+        if len(entry) < 4:  # porcelain v1: two status letters, a space, then the path
             continue
         if entry[0] in "RC":
             i += 1  # the rename's source path follows
-        path = Path(top.stdout.strip()) / entry[3:]
+        path = top / entry[3:]
         if path.is_file():
-            out.append(path)
+            out.append((path, None))
+        if entry[0] in "AMRC":  # staged: the commit takes the staged copy, which may differ
+            blob = subprocess.run(["git", "show", f":{entry[3:]}"], cwd=top, capture_output=True)
+            if blob.returncode:
+                raise OSError(blob.stderr.decode("utf-8", "replace").strip())
+            if not path.is_file() or path.read_bytes() != blob.stdout:
+                out.append((path, blob.stdout))
     return out
+
+
+def as_text(data):
+    """Text of a file's bytes, or None for a binary file. A UTF-16 byte-order mark is text."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16", errors="replace")
+    if b"\0" in data:
+        return None
+    return data.decode("utf-8", errors="replace")
 
 
 def secrets(root):
@@ -782,25 +944,31 @@ def secrets(root):
         except OSError as e:
             problems.append(f"cannot list changed files in {top.as_posix()}: {e}")
             continue
-        for f in files:
+        for f, staged in files:
             scanned += 1
+            name = f.as_posix() + (" (staged)" if staged is not None else "")
             if gitleaks:
-                r = subprocess.run([gitleaks, "dir", "--no-banner", "--redact", str(f)],
-                                   capture_output=True, text=True, encoding="utf-8", errors="replace")
-                if r.returncode:
-                    tail = (r.stdout + r.stderr).strip().splitlines()[-3:]
-                    problems.append(f"{f.as_posix()}: gitleaks exit {r.returncode}: {' | '.join(tail)}")
+                with tempfile.TemporaryDirectory() as tmp:
+                    target = f
+                    if staged is not None:
+                        target = Path(tmp) / f.name
+                        target.write_bytes(staged)
+                    r = subprocess.run([gitleaks, "dir", "--no-banner", "--redact", str(target)],
+                                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+                if r.returncode:  # --redact keeps the secret out of gitleaks' own output
+                    said = " | ".join((r.stdout + r.stderr).strip().splitlines())
+                    problems.append(f"{name}: gitleaks exit {r.returncode}: {said}")
                 continue
-            data = f.read_bytes()
-            if b"\0" in data:
+            text = as_text(f.read_bytes() if staged is None else staged)
+            if text is None:
                 continue  # binary
-            for n, line in enumerate(data.decode("utf-8", errors="replace").splitlines(), 1):
+            for n, line in enumerate(text.splitlines(), 1):
                 for rule, rx in compiled.items():
                     if rx.search(line):
-                        problems.append(f"{f.as_posix()}:{n}: matches {rule}")
+                        problems.append(f"{name}:{n}: matches {rule}")
     for x in problems:
         print(x)
-    print(f"{scanned} changed files scanned with {'gitleaks' if gitleaks else 'the built-in list'}, {len(problems)} problems")
+    print(f"{scanned} changed or staged files scanned with {'gitleaks' if gitleaks else 'the built-in list'}, {len(problems)} problems")
     return 1 if problems else 0
 
 
@@ -834,7 +1002,7 @@ def replace(path, text):
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as out:
             out.write(text)
-        os.replace(tmp, path)  # PermissionError: the file is held open; reported, not retried (icmem SPEC 11c row 3)
+        os.replace(tmp, path)  # PermissionError: the file is held open; reported, not retried
     finally:
         if tmp.exists():
             tmp.unlink()
@@ -844,8 +1012,23 @@ def git(root, *args):
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
-def commit(root, paths):
-    """Commit only the basis: lines: a record with any other uncommitted edit is left for its writer."""
+def index_lines_ok(root, index, records):
+    """True when _index.md differs from HEAD only in lines that link to the given record files."""
+    head = git(root, "show", f"HEAD:./{index}")
+    if head.returncode:
+        return False
+    names = {urllib.parse.quote(Path(r).name) for r in records}
+    now = (root / index).read_text(encoding="utf-8").splitlines()
+    for line in set(now) ^ set(head.stdout.splitlines()):
+        m = re.search(r"\]\(([^)]+)\)", line)
+        if not m or m.group(1) not in names:
+            return False
+    return True
+
+
+def commit(root, paths, indexes):
+    """Commit only the basis: lines and the index lines they change: a file with any other
+    uncommitted edit is left for its writer."""
     ready = []
     for p in paths:
         head = git(root, "show", f"HEAD:./{p}")
@@ -855,10 +1038,18 @@ def commit(root, paths):
             print(f"not committed: {p} has other uncommitted edits; its writer commits it")
         else:
             ready.append(p)
+    for index, records in indexes.items():
+        in_head = [r for r in records if r in ready or not git(root, "diff", "--quiet", "HEAD", "--", r).returncode]
+        if git(root, "diff", "--quiet", "HEAD", "--", index).returncode == 0:
+            continue  # already as committed
+        if index_lines_ok(root, index, in_head):
+            ready.append(index)
+        else:
+            print(f"not committed: {index} has other uncommitted lines; its writer commits it")
     if ready:
         msg = "Mark stale pointers (lint.py --mark-stale)\n\nSources: " + ", ".join(ready) + "\n"
         r = git(root, "commit", "--only", "-m", msg, "--", *ready)
-        print(f"committed basis: stale for {len(ready)} records" if r.returncode == 0
+        print(f"committed basis: stale and its index lines: {', '.join(ready)}" if r.returncode == 0
               else f"not committed: {(r.stderr or r.stdout).strip()}")
 
 
@@ -869,12 +1060,18 @@ def mark_stale(root, run):
         took = True
     except FileExistsError:
         try:
-            owner = json.loads((lock / "owner.json").read_text(encoding="utf-8")).get("run")
+            data = json.loads((lock / "owner.json").read_text(encoding="utf-8"))
+            owner = data.get("run") if isinstance(data, dict) else None
         except (OSError, ValueError):
             owner = None
         if run is None or owner != run:
             print("skipped: memory/01_write holds the lock; it runs this check before it releases it")
             return 0
+    if took and run is not None:
+        lock.rmdir()
+        print(f"no memory/01_write run holds the lock, so --run {run} has no run to join; "
+              "a stage runs --mark-stale without --run")
+        return 1
     try:
         if took:
             stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -893,37 +1090,71 @@ def mark(root, commit_after):
     except (OSError, ValueError) as e:
         print(f"_meta: {e}")
         return 1
-    failed, marked = 0, []
+    failed, marked, indexes = 0, [], {}
     for shelf, _ in shelves(root, types, None):
         if shelf == root / "memory/01_write/output/global":
-            continue  # drafts: provenance into one project (plan G6)
+            continue  # drafts: their pointers are provenance into one project, not a reader's path
+        stale_here, rebuild = [], False
         for f in notes(shelf):
             name = rel(root, f)
             try:
                 fm, _ = load(f)
-            except (OSError, Outside) as e:
+            except (OSError, ValueError) as e:
                 print(f"cannot read {name}: {e}")
                 failed += 1
                 continue
             src = fm.get("src") if isinstance(fm.get("src"), dict) else {}
-            broken = [p for p in src.get("files") or [] if isinstance(p, str) and not resolves(root, p)]
+            files = src.get("files") or []
+            if not (isinstance(files, list) and all(isinstance(p, str) for p in files)):
+                print(f"cannot read {name}: src.files is not a [...] list of path#symbol pointers")
+                failed += 1
+                continue
+            broken = [p for p in files if not resolves(root, p)]
             if not broken:
                 continue
             if fm.get("basis") == "stale":
                 print(f"warning: already stale: {name} ({', '.join(broken)})")
+                stale_here.append(name)
+                index = shelf / "_index.md"
+                shown = f"]({urllib.parse.quote(f.name)})"
+                rebuild |= not any(shown in l and ", stale)" in l for l in
+                                   (index.read_text(encoding="utf-8").splitlines() if index.is_file() else []))
                 continue
             try:
-                replace(f, with_stale(f.read_text(encoding="utf-8", errors="strict")))
+                with f.open(encoding="utf-8", newline="") as fh:  # newline="": CRLF stays CRLF
+                    text = fh.read()
+                replace(f, with_stale(text))
             except (OSError, ValueError) as e:
                 print(f"cannot write {name}: {e}; not retried, the next run tries again")
                 failed += 1
                 continue
             marked.append(name)
+            stale_here.append(name)
+            rebuild = True
             print(f"marked stale: {name} ({', '.join(broken)})")
-    if marked and commit_after:
-        commit(root, marked)
+        if rebuild:
+            if reindex(root, shelf):
+                indexes[rel(root, shelf / "_index.md")] = stale_here
+            else:
+                failed += 1
+    if (marked or indexes) and commit_after:
+        commit(root, marked, indexes)
     print(f"{len(marked)} marked stale, {failed} could not be read or written")
     return 1 if failed else 0
+
+
+def reindex(root, shelf):
+    """Rebuild shelf/_index.md with index.py beside this script, so the stale line shows where it is read."""
+    tool = Path(__file__).resolve().parent / "index.py"
+    if not tool.is_file():
+        print(f"cannot rebuild {rel(root, shelf)}/_index.md: no index.py beside lint.py")
+        return False
+    r = subprocess.run([sys.executable, "-I", str(tool), str(shelf)], cwd=root, capture_output=True, text=True)
+    if r.returncode:
+        print(f"cannot rebuild {rel(root, shelf)}/_index.md: {(r.stderr or r.stdout).strip()}")
+        return False
+    print(f"rebuilt {rel(root, shelf)}/_index.md")
+    return True
 
 
 def main():
@@ -933,7 +1164,7 @@ def main():
         if flag in args:
             i = args.index(flag)
             if flag in ("--blocked", "--run"):
-                if i + 1 >= len(args):
+                if i + 1 >= len(args) or args[i + 1].startswith("-"):
                     sys.exit(__doc__)
                 value_of[flag] = args[i + 1]
                 del args[i:i + 2]
@@ -951,7 +1182,8 @@ def main():
     if mode == "--mark-stale":
         sys.exit(mark_stale(root, value_of.get("--run")))
     if mode == "--blocked":
-        sys.exit(blocked(root, value_of["--blocked"]))
+        stage = Path(value_of["--blocked"].replace("\\", "/").rstrip("/")).name  # ./01_build/ and 01_build agree
+        sys.exit(blocked(root, stage))
     sys.exit(lint(root))
 
 
