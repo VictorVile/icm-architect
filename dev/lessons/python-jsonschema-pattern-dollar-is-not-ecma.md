@@ -5,7 +5,7 @@ status: active
 basis: verified
 key: jsonschema.pattern-anchor
 tags: [jsonschema, pattern, regex, ecma-262, re.search, dollar, "\\Z", trailing-newline, differential-test, oracle]
-src: {by: claude-code, project: icm-architect, commit: 3c2f726, files: [../scripts/lint.py#ecma, _tools/tests/test_templates.py#test_schema_checker_agrees_with_jsonschema], at: "2026-12-10T20:46:07Z", event_at: "2026-12-10T20:43:18Z"}
+src: {by: claude-code, commit: 3c2f726, files: [../scripts/lint.py#ecma, _tools/tests/test_templates.py#test_schema_checker_agrees_with_jsonschema], at: "2026-12-10T20:46:07Z", event_at: "2026-12-10T20:43:18Z"}
 ---
 # Python jsonschema pattern dollar is not ECMA
 
