@@ -65,11 +65,8 @@ def main():
             line = f"- [{field(front, 'title') or (heading.group(1).strip() if heading else f.stem)}]({name})"
             if field(front, "description"):
                 line += f" - {field(front, 'description')}"
-            shown = [field(front, "status")]
-            if field(front, "basis") in ("stale", "not checked"):  # fork edit P1 (UPSTREAM.md): basis shows where it is read
-                shown.append(field(front, "basis"))
-            if any(shown):
-                line += f" ({', '.join(v for v in shown if v)})"
+            if field(front, "status"):
+                line += f" ({field(front, 'status')})"
             lines.append(line)
         (folder / "_index.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         print(f"wrote {folder.as_posix()}/_index.md: {len(lines) - 3} notes")
