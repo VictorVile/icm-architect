@@ -3,19 +3,14 @@
 decisions/_index.md merge=union
 lessons/_index.md merge=union
 map/**/_index.md merge=union
-# Append-only queue: keep both writers' entries.
-proposals.md merge=union
-# LF in the working tree on every OS for the files the memory form writes and its scripts rewrite.
+# LF in the working tree on every OS for the files the memory form writes and lint.py rewrites.
 decisions/** text eol=lf
 lessons/** text eol=lf
 map/** text eol=lf
 memory/** text eol=lf
-proposals.md text eol=lf
 _meta/schema.md text eol=lf
-_meta/types.yaml text eol=lf
-_meta/record.schema.json text eol=lf
 _templates/decision.md text eol=lf
 _templates/lesson.md text eol=lf
 _templates/map-object.md text eol=lf
-_shared/memory-capture.md text eol=lf
+_shared/memory-write.md text eol=lf
 _shared/install.md text eol=lf
