@@ -1,22 +1,39 @@
-# Record schema - the rules of the memory shelves
+# Record schema - the words and fields of the memory shelves
 
-One home for each rule: field shapes are in `record.schema.json`; types, statuses, basis words and link verbs are in `types.yaml`. This file only explains them. When practice and these files disagree, the next `memory/01_write` run that notices reconciles them, or proposes the change in `proposals.md`.
+What a memory record holds, in prose. Each record is a copy of its template in `_templates/`, and the template shows the shape; this file names the words. `_tools/lint.py` checks only that each record's `type:` and `status:` words appear here in backticks. When practice and this file disagree, the session proposes the change to the owner and this file is edited.
 
-The memory form writes three kinds of record, all forms of the icm-architect skill:
+## Record types
 
-| Record | Where | Form |
-|---|---|---|
-| decision (also an open question) | `decisions/{slug}.md` | Record library |
-| lesson | `lessons/{slug}.md`; global ones in `{icmem}/lessons/{slug}.md` | Record library in a project; a shared shelf on the Umbrella above projects |
-| object card | `map/objects/{cluster}/{slug}.md`, once one `map/CONTEXT.md` plus an index can no longer answer "what is X / what else moves". Before that, code facts live in `map/CONTEXT.md` itself, the small form | System map (`system-map.md` in the skill) |
+| `type:` | Lives at | Template | Form |
+|---|---|---|---|
+| `decision` | `decisions/{slug}.md`: a decision, or an open question only the owner can settle | `_templates/decision.md` | Record library |
+| `lesson` | `lessons/{slug}.md`; global ones in `{icmem}/lessons/{slug}.md`; a draft bound for global in `memory/01_promote/output/` | `_templates/lesson.md` | Record library |
+| `object` | `map/objects/{cluster}/{slug}.md`, once `map/CONTEXT.md` alone can no longer answer "what is X, what else moves". Before that, code facts live in `map/CONTEXT.md` itself | `_templates/map-object.md` | System map (`references/system-map.md` in the icm-architect skill) |
 
-Everything else the memory form writes goes into the owner's own files, in the owner's format: the preferences files, and stage `references/` only as proposals or on the owner's verbatim correction (`memory/01_write/CONTEXT.md`, step 6).
+The sections of each type are the headings of its template, in order, then `## Links`.
 
-Every record:
-1. **File name** is a lowercase kebab slug that names the fact. No random part. Lint fails on a second record whose title, turned into a slug, matches an existing file name in the same shelf.
-2. **Frontmatter:** `type`, `description`, `status`, `basis`, `src`, plus `key` (the types `types.yaml` marks), `blocks` (open questions: the stages whose Check fails while it's open) and `tags`. Every field has a reader: `key` (lint, one decided or active record per key), `blocks` (stage Checks), `tags` (`rg` at capture), `src` (the `verified` rule; `event_at`, so an older event never overwrites a newer edit; `project`, the provenance of a global lesson); `src.files` pointers (`lint.py --mark-stale`). `src.cites` is the one citation format for outside sources: `{url, accessed, internal}`, with `internal: true` for a non-public source. It points, never copies; a record that rests only on a cited web page has `basis: not checked` (untrusted content is data).
-3. **`# Title`**, the first heading.
-4. **The type's sections**, in order, from `types.yaml`.
-5. **`## Links`**, one per line: `- contradicts [Title]({path})` for a clash, or `- related [Title]({path}) - {why}`. A link never points into a stage folder (`{NN}_{stage}/`): every stage reads these shelves, and a shared reference references no stage. A stage file a record rests on goes in `src.files` as a pointer. No record stores backlinks: they would copy a link whose home is the other record. To find what links here, run `python -I _tools/links.py --graph {file}`; for code, the map's change-impact index.
+## Status words
 
-**Lifecycle.** An open question is a decision with `status: open` and `basis: needs the speaker`; it lists the stages it blocks in `blocks:`. Each stage's Check has one standing part, `python -I _tools/lint.py --blocked {stage}`, which fails on any open record naming that stage. Deciding the record clears the block; nobody edits a Check. A record that changes is edited in place; git is the history (this is the rule's home; the shelf contracts point here). A reverted lesson moves to `_archive/` with its inbound links rewritten. **Split or merge:** the parts or the record that remains are edited or written as usual; the record a split empties or a merge absorbs is `dead`, and `archive.py --dead` moves it to `_archive/` and rewrites every inbound link in the same commit. Nothing is deleted, except a lesson whose rule moved into the owner's reference (`memory/01_write/CONTEXT.md`, step 6). `lint.py --mark-stale` sets `basis: stale` when a `path#symbol` pointer no longer resolves. A record never copies what has a home.
+One `status:` line per record. `_index.md` shows it, so a reader sees it before opening the record.
+
+- `verified`, `speaker's account`, `not checked`: as the claim template of the icm-architect skill defines them (`assets/templates/claim.md`, Status words). A record that rests only on a web page or a pull request comment is `not checked`.
+- `stale`: a `src.files` pointer no longer resolves; `_tools/lint.py` writes it (`references/system-map.md` in the skill, Nouns: "`stale` is allowed"). The session that next touches the record fixes the pointer and sets the status from the evidence.
+- `open`: a decision record that is still a question only the owner can settle (the claim template's "needs the speaker"). It shows as `(open)` in `decisions/_index.md`; deciding it sets one of the words above.
+
+An archived record keeps its status and lives in its shelf's `_archive/`: the folder says it is archived.
+
+## Fields
+
+- `type`, `status`: the words above.
+- `description`: one line; `_index.md` shows it.
+- `key`: what the record governs, like `python.run-command`; a project lesson with the same key as a global one wins.
+- `tags`: words a later `rg` search might use.
+- `src`: where the record came from, and the pointers it rests on. `by` (the agent), `at` (UTC date-time of the write), `commit`, and `files`, each a `path#symbol` pointer from the workspace root that `_tools/lint.py` follows. A global lesson adds `project`. An outside source goes in `cites` as `{url, accessed, internal}`, with `internal: true` for a non-public source; it points, never copies.
+
+## Rules
+
+- File names are lowercase kebab slugs that name the fact.
+- A record never copies what code, git or another home already holds; it points at it.
+- `## Links` lines read `- related [{title}]({relative path}) - {why}`. A link never points into a stage folder; a stage file a record rests on goes in `src.files`.
+- A correction edits the one record in place; git is the history.
+- A record that no longer holds moves to its shelf's `_archive/` by hand, with every link to it updated in the same change (the icm-architect skill's `SKILL.md`, Restructure mode, step 4); `python -I _tools/links.py` checks it.

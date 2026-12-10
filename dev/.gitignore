@@ -1,11 +1,9 @@
-# Appended to the workspace's .gitignore by the memory form.
-# Secrets live only here (ICM B5.10, icmem ADR 0015).
+# Added to the workspace's .gitignore by the memory form, after the owner's go.
+# Secrets live only in .env files, never in a record.
 .env
 .env.*
 !.env.example
-# The memory/01_write lock: on disk only while a writer runs.
-.icmem-lock/
-# Signals are run outputs: memory/01_write deletes each once handled, and none is committed (memory/CONTEXT.md, Signals).
-/memory/signals/*.md
+# The memory write lock at the workspace root: on disk only while a session writes (_shared/memory-write.md, step 1).
+/.icmem-lock/
 # Python bytecode from running the dev tests.
 __pycache__/

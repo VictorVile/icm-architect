@@ -8,16 +8,14 @@ The fork's own ICM workspace: it builds and verifies the memory form in the skil
 |---|---|
 | `CONTEXT.md` | the pipeline, the factory and product split, the install command, the memory recipe |
 | `01_build/`, `02_verify/` | the pipeline, in execution order |
-| `_shared/` | factory: capture step, install answers, project preferences |
-| `_meta/` | the record rules: schema, types, keep-out list |
+| `_shared/` | factory: the memory write step, install answers, project preferences |
+| `_meta/` | the record rules: schema, keep-out list |
 | `_templates/` | blank record starters: a new record is a copy |
 | `_tools/` | copies of `../scripts/`; `tests/` holds the dev tests |
 | `decisions/` | decisions and open questions; catalog `decisions/_index.md` |
 | `lessons/` | this project's lessons; catalog `lessons/_index.md`; global ones in `{icmem}/lessons/_index.md` |
 | `_shared/preferences.md` | this project's preferences; global ones in `{icmem}/preferences.md` |
-| `map/` | facts about the code; entry `map/AGENTS.md` (add this row when the first code fact creates it) |
-| `memory/` | the memory form, a recipe of nested forms (`CONTEXT.md`, Memory: recipe); how memory is written and promoted: `memory/CONTEXT.md` |
-| `proposals.md` | edits to the owner's files, waiting for the owner |
+| `memory/` | the memory form, a recipe of nested forms (`CONTEXT.md`, Memory: recipe); the promotion step: `memory/CONTEXT.md` |
 
 ## Route by what just happened
 
@@ -25,10 +23,10 @@ The fork's own ICM workspace: it builds and verifies the memory form in the skil
 |---|---|---|
 | starting a change to the skill tree | [01_build](01_build/CONTEXT.md) | the stage's check |
 | a build is done and the owner asks for verification | [02_verify](02_verify/CONTEXT.md) | the stage's check |
-| asked for status | scan `*/output/`, any `check.md`, and `decisions/_index.md` for open questions | report what exists |
-| finished a task outside any stage | `_shared/memory-capture.md` | its Check passes |
-| the owner corrected you | `_shared/memory-capture.md` | its Check passes |
-| `memory/signals/` holds a `.md` file (no CLI ran it) | `memory/01_write/CONTEXT.md` | its Check passes |
+| asked for status | scan `*/output/`, any `check.md`, and `decisions/_index.md` for `(open)` questions | report what exists |
+| finished a task outside any stage | `_shared/memory-write.md` | its Check passes |
+| the owner corrected you | `_shared/memory-write.md` | its Check passes |
+| `memory/01_promote/output/` holds a draft | `memory/01_promote/CONTEXT.md` | the draft is moved |
 
 Do NOT load: `lessons/_archive/`, `decisions/_archive/`, `_templates/`, `_tools/` source.
 

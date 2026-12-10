@@ -1,10 +1,16 @@
-# Appended to the workspace's .gitattributes by the memory form.
-# Generated catalogs: keep both sides of concurrent adds; rerun index.py to settle (ICM invariant 9).
-**/_index.md merge=union
-# Append-only queue: keep both writers' entries.
-proposals.md merge=union
-# LF in the working tree on every OS for the memory form's own file types (icmem SPEC 11c row 4; checked on Windows by eval E-WIN1).
-*.md text eol=lf
-*.yaml text eol=lf
-*.json text eol=lf
-*.py text eol=lf
+# Added to the workspace's .gitattributes by the memory form, after the owner's go. Every line names a memory path, so the owner's other files keep their own settings.
+# Generated catalogs: keep both sides of concurrent adds; rerun index.py to settle.
+decisions/_index.md merge=union
+lessons/_index.md merge=union
+map/**/_index.md merge=union
+# LF in the working tree on every OS for the files the memory form writes and lint.py rewrites.
+decisions/** text eol=lf
+lessons/** text eol=lf
+map/** text eol=lf
+memory/** text eol=lf
+_meta/schema.md text eol=lf
+_templates/decision.md text eol=lf
+_templates/lesson.md text eol=lf
+_templates/map-object.md text eol=lf
+_shared/memory-write.md text eol=lf
+_shared/install.md text eol=lf
