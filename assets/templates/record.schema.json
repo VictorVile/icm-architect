@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "icmem/record-frontmatter/v3.1-lessons",
+  "title": "icmem record frontmatter",
+  "description": "Field shapes only. Types, statuses per type, which types need key, and basis words live in types.yaml (one home per rule); lint.py checks them from there.",
+  "type": "object",
+  "required": [
+    "type",
+    "description",
+    "status",
+    "basis",
+    "src"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "type": "string",
+      "description": "A key of types: in types.yaml"
+    },
+    "description": {
+      "type": "string",
+      "description": "One line (floor: index.py prints it on one _index.md line)",
+      "pattern": "^[^\\n]+$"
+    },
+    "status": {
+      "type": "string",
+      "description": "On disk (ICM A1.9). Allowed values per type are in types.yaml"
+    },
+    "basis": {
+      "type": "string",
+      "description": "One of basis: in types.yaml (ICM A4.12, A6.3). stale is written by lint.py --mark-stale (ADR 0021)"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9./-]+$",
+      "description": "Which types require it: types.yaml. One decided or active record per key; a change edits it in place"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "src": {
+      "type": "object",
+      "required": [
+        "by",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "type": "string",
+          "description": "claude-code|codex|generic|human"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "recorded-at, set by the capture step"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$",
+          "description": "A git object name: 7 is git's default abbreviated length (core.abbrev), 40 a full SHA-1 name"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^@#\\s]+(#[A-Za-z_][A-Za-z0-9_.:]*)?$"
+          },
+          "description": "Pointers path#symbol, relative to the workspace root; never a copy (ADR 0021). lint.py --mark-stale writes stale when one no longer resolves"
+        },
+        "project": {
+          "type": "string",
+          "description": "The project a global lesson came from: with commit and files, its provenance once project links leave it (ADR 0018)"
+        },
+        "cites": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["url", "accessed"],
+            "additionalProperties": false,
+            "properties": {
+              "url": {"type": "string", "pattern": "^https?://\\S+$"},
+              "accessed": {"type": "string", "format": "date"},
+              "internal": {"type": "boolean", "description": "true for a non-public source (ICM B5.9's [internal] marker)"}
+            }
+          },
+          "description": "Outside sources, in the one citation format (ICM A5.5). A pointer, never the source's text"
+        },
+        "event_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it happened. An older event never overwrites a newer edit"
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{2}_[a-z0-9-]+$"
+      },
+      "description": "Open questions: stage folders whose Check fails while this record is open"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "basis": {
+            "const": "verified"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "src": {
+            "required": [
+              "by",
+              "at",
+              "commit",
+              "files"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
