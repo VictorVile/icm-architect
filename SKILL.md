@@ -1,6 +1,6 @@
 ---
 name: icm-architect
-description: Design a process, idea or body of knowledge into an ICM (Interpretable Context Methodology) workspace, where folder structure is the agent architecture, or restructure an existing folder, repo or vault into one. Use for "make this an ICM", "ICM this", "build me a workspace", "structure this for agents", "map this repo", "audit this folder", "what would a change hit", a second brain, team brain or context map, or turning transcripts and research into material for lectures, scripts or docs.
+description: Design a process, idea or body of knowledge into an ICM (Interpretable Context Methodology) workspace, where folder structure is the agent architecture, or restructure an existing folder, repo or vault into one. Use for "make this an ICM", "ICM this", "build me a workspace", "structure this for agents", "map this repo", "audit this folder", "what would a change hit", a second brain, team brain or context map, "add memory to this workspace", or turning transcripts and research into material for lectures, scripts or docs.
 license: MIT
 ---
 
@@ -24,6 +24,8 @@ Every ICM starts from these ten. They are defaults: when you know what works and
 8. **Plain text, linkable, queryable** (Kernighan, Pike). Markdown + YAML frontmatter. Links make it a graph; frontmatter labels make it queryable. One home per fact; a link beats a copy. Links and input paths are relative and must resolve; wikilinks only in a declared Obsidian vault. The first heading names the file and its job, so `grep -rm1 '^# ' .` lists any tree.
 9. **Status lives on disk:** what exists, or one status line in the file it describes. Generated indexes (`_index.md`, file maps) are rebuilt by script, never hand-edited.
 10. **Instantiate by copying.** A new unit of work is a copy of a template, not a blank page. Templates live in `_templates/`, scripts in `_tools/`.
+
+**Check parts.** A `## Check` may hold ordered parts, one per numbered line, each starting with its checker: `script:`, `small model:` or `person:`, with where it runs in parentheses when that matters (`1. script (from the workspace root): ...`). Parts run in order and the first failure stops. It is still one gate with one `check.md`: line 1 `pass` or `fail: part <n>: <why>`. A `small model:` part lists what it may read and what it must not.
 
 ## Choose a mode
 
@@ -63,6 +65,7 @@ Their pauses become stage boundaries. Their "I always check X before Y" become c
 | **Knowledge bundle** | shelves of linked notes, often filled by a sequence from sources | the product is the knowledge: how someone thinks, or the ideas an artifact will be built from |
 | **Context map** | shelves of teams, processes and data, linked by `consumes:` / `produces:` | the subject is an organization |
 | **System map** | shelves of nouns and verbs plus an impact index, filled by a gated sequence | a tree later agents will edit |
+| **Memory** | shelves of records plus one writer stage, nested in another form | agents should keep what they learn across runs ([references/memory.md](references/memory.md)) |
 
 **3. Scaffold the smallest structure that carries the work.** Copy starters from [assets/templates/](assets/templates/) and the scripts you need from [scripts/](scripts/) into `_tools/`. Do not create folders for stages that don't exist yet, empty "misc" buckets, or speculative depth. Three real stages beat seven imagined ones. If the whole job fits in one saved prompt, say so and don't build a workspace at all.
 
@@ -103,6 +106,7 @@ Walk it cold, as an agent with no memory:
 - Does `python -I _tools/links.py` pass (or, with no Python, does every link you follow resolve)? After a restructure, it shows every link and contract input inside the tree still resolves; consumers outside it are the owner's list from step 4.
 - Does one contract plus its inputs stay under about 8,000 tokens?
 - Is every broken invariant explained where it breaks?
+- Does every Check part name its checker and its inputs?
 
 Then run the form's own checks, in its reference. If a step fails, fix the structure, not by explaining more but by moving or splitting files until the walk works.
 
@@ -118,5 +122,7 @@ Then run the form's own checks, in its reference. If a step fails, fix the struc
 - [references/forms.md](references/forms.md): the five forms in depth: skeletons, moves, failure modes. Read at step 2 of Build or Restructure.
 - [references/system-map.md](references/system-map.md): the audit pipeline for a System map. Read when that form is chosen.
 - [references/bundle-from-sources.md](references/bundle-from-sources.md): building a Knowledge bundle from transcripts, interviews or research, with every quote checked. Read when that variant is chosen.
+- [references/memory.md](references/memory.md): adding memory to a workspace: its target tree, which template goes where, the install slices and its walk test. Read when that form is chosen.
 - [assets/templates/](assets/templates/): copyable starters. Any form: `entry.md` (copied to the root as `AGENTS.md`), `CONTEXT.md`, `stage-CONTEXT.md`, `questionnaire.md`. Context map: `context-map-node.md`, `context-map-schema.md`. System map: `object.md`, `process.md`. Bundle from sources: `concept.md`, `source.md`, `plan.md`, `claim.md`, `bundle-schema.md`, `keep-out.txt`.
 - [scripts/](scripts/): optional standard-library Python, copied into a workspace's `_tools/`. `links.py` checks that links and input paths resolve (`--graph` also writes the graph); `viz.py` draws one or more graphs as `viz.html`; `index.py` writes `_index.md` from the notes; `quotes.py` checks quotes against their sources and keeps keep-out phrases out.
+- Memory: its templates and scripts, and where each goes, are in [references/memory.md](references/memory.md). `lint.py` checks memory records against `_meta/` (`--secrets`, `--mark-stale` and `--blocked` are its other modes); `archive.py` moves a reverted or dead record to `_archive/` and rewrites the links to it.
