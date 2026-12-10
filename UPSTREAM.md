@@ -55,7 +55,7 @@ Every other fork file is added, not patched, and sits outside the hash block abo
 
 ## Known upstream drift, not edited
 
-Each item below is left as upstream wrote it, to keep merges cheap (icmem ADR 0017).
+Each item below is left as upstream wrote it, to keep upstream syncs cheap (icmem ADR 0017).
 
 - `README.md` and `references/forms.md` (its `Contents:` line) still name five forms. The memory form is listed only in `SKILL.md`.
 - Upstream files that hold em dashes: `references/forms.md`, `references/system-map.md`, `references/bundle-from-sources.md`, `assets/templates/context-map-node.md`, `assets/templates/context-map-schema.md`, `assets/templates/questionnaire.md`, `scripts/viz.py`. The fork's em-dash test covers only files the fork added.
