@@ -11,7 +11,7 @@ One job: run every check of the fork once, from a clean tree, and write one line
 - Reference (every run): `../lessons/_index.md` (this project's lessons)
 - Reference (every run): `{icmem}/lessons/_index.md` (global lessons; a project lesson with the same key wins)
 - Reference (every run): `{icmem}/preferences.md` (the owner's preferences for every project)
-- Reference (every run): `../_shared/preferences.md` (this project's preferences; a line with the same key wins)
+- Reference (every run): `../_shared/preferences.md` (this project's preferences)
 
 Do NOT load: `../01_build/output/`, the build plan, the icmem design repository except the audit step 11 names.
 

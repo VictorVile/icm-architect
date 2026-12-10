@@ -10,12 +10,7 @@ Do **not** use it for a one-off task, for a workspace nobody runs twice, or to s
 
 ## What memory is
 
-Native forms, nested (the recipe, the breaks from ICM and the extensions are in the section `memory-root-CONTEXT.md` appends to the workspace's root `CONTEXT.md`, their one home):
-
-- **Record libraries** in `decisions/` and `lessons/`, one record per key, statuses from `_meta/types.yaml`.
-- **A System map** in `map/`, only once the first code fact needs it, built small first by [system-map.md](system-map.md).
-- **One stage**, `memory/01_write/`, that a fresh reader runs to turn signal files into records and send general lessons to the Umbrella `{icmem}/`.
-- **A capture step**, `_shared/memory-capture.md`: the last Process step of every stage, and the step the entry routes to for events outside a stage. It only flags.
+Native forms, nested: two Record libraries, a System map once the first code fact needs it ([system-map.md](system-map.md)), one writer stage `memory/01_write/` and a capture step. The recipe, the breaks from ICM and the extensions have one home, the section `memory-root-CONTEXT.md` appends to the workspace's root `CONTEXT.md`; the target tree below shows where each part lands.
 
 ## Target tree
 
@@ -88,7 +83,7 @@ List the workspace: its entry file and any `CLAUDE.md`, its stages and their con
 ### 1 - Ask once
 
 Ask, then write the answers; never ask again:
-- the install answers `install.md` names (`{icmem}`; under the owner's home folder, write it starting `~/`);
+- the install answers `install.md` names, in the form it gives each;
 - for `_meta/keep-out.txt`, in place of its two template lines: the owner's name, the home-folder path and client names, so no record or signal holds them (people are described by role);
 - the first install on this Umbrella (no `{icmem}/preferences.md` yet): the owner's preferences for every project, into `{icmem}/preferences.md`; a later install: only preferences specific to this project, into `_shared/preferences.md`.
 
@@ -110,7 +105,7 @@ From the workspace root, `python -I _tools/lint.py`, `python -I _tools/lint.py -
 
 ## Running it
 
-Each tool's docstring is its usage and its rules: `lint.py` (record checks, `--secrets`, `--mark-stale`, `--blocked`), `archive.py` (a reverted or dead record to `_archive/`, links rewritten), and `index.py` (one fork edit, listed in `UPSTREAM.md`). Who writes what, and when a write waits for the owner, is in `memory/01_write/CONTEXT.md`; what a record holds is in `_meta/schema.md` and `_meta/types.yaml`.
+Each tool's docstring is its usage, its modes and its rules: `lint.py`, `archive.py` and `index.py` (one fork edit, listed in `UPSTREAM.md`). Who writes what, and when a write waits for the owner, is in `memory/01_write/CONTEXT.md`; what a record holds is in `_meta/schema.md` and `_meta/types.yaml`.
 
 ## Walk test (this form)
 

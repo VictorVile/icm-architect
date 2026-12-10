@@ -3,7 +3,7 @@
 Every stage's Process ends with a step pointing here. `AGENTS.md` also routes here when a task finishes outside any stage or when the owner corrects you. This step only **flags**. The writing is done by a fresh reader of `memory/01_write/`, so your working context stays small. Commands run from the workspace root.
 
 ## Inputs
-- Reference (step 3 only): `../memory/CONTEXT.md`, its runner commands.
+- Reference (step 4 only): `../memory/CONTEXT.md`, its runner commands.
 - Working (step 5 only): `../memory/01_write/output/report.md`, written by the fresh reader.
 - Do NOT load: records, indexes, or `../memory/01_write/CONTEXT.md` (the fresh reader's job, not yours).
 
@@ -30,4 +30,4 @@ Every stage's Process ends with a step pointing here. `AGENTS.md` also routes he
 - the relayed report lines in your reply
 
 ## Check
-1. script (from the workspace root): `python -I _tools/lint.py` and `python -I _tools/lint.py --secrets` each exit 0; `lint.py` checks each signal file's shape. This is a step inside the stage that called it, so it writes no `check.md` of its own: a fail stops the hand-off, and the reply says why.
+1. script (from the workspace root): `python -I _tools/lint.py`, `python -I _tools/lint.py --secrets` and `python -I _tools/quotes.py` each exit 0: `lint.py` checks each signal file's shape, `--secrets` scans it for a credential, and `quotes.py` fails it on a phrase from `_meta/keep-out.txt`. This is a step inside the stage that called it, so it writes no `check.md` of its own: a fail stops the hand-off, and the reply says why.

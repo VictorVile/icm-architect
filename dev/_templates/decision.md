@@ -14,7 +14,7 @@ src: {by: {agent}, files: [{path#symbol}], at: "{UTC date-time of this write}", 
 {the choice in one sentence; while open, the question}
 
 ## Context
-{one or two sentences: the situation that forced this, with the owner's words verbatim when the owner decided; this is the evidence's one home}
+{one or two sentences: the situation that forced this; when the owner decided, their words verbatim on a > line below; this is the evidence's one home}
 
 ## Rejected
 - {option}: {why not}

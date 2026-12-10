@@ -10,7 +10,7 @@ Add these Reference lines:
 - Reference (every run): `../lessons/_index.md` (this project's lessons)
 - Reference (every run): `{icmem}/lessons/_index.md` (global lessons; a project lesson with the same key wins)
 - Reference (every run): `{icmem}/preferences.md` (the owner's preferences for every project)
-- Reference (every run): `../_shared/preferences.md` (this project's preferences; a line with the same key wins)
+- Reference (every run): `../_shared/preferences.md` (this project's preferences)
 
 When the first code fact creates `map/`, `memory/01_write` proposes `../map/AGENTS.md` as one more line the same way, in `proposals.md`.
 

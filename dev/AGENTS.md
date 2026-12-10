@@ -16,7 +16,7 @@ The fork's own ICM workspace: it builds and verifies the memory form in the skil
 | `lessons/` | this project's lessons; catalog `lessons/_index.md`; global ones in `{icmem}/lessons/_index.md` |
 | `_shared/preferences.md` | this project's preferences; global ones in `{icmem}/preferences.md` |
 | `map/` | facts about the code; entry `map/AGENTS.md` (add this row when the first code fact creates it) |
-| `memory/` | how memory is written and promoted; `memory/CONTEXT.md` |
+| `memory/` | the memory form, a recipe of nested forms (`CONTEXT.md`, Memory: recipe); how memory is written and promoted: `memory/CONTEXT.md` |
 | `proposals.md` | edits to the owner's files, waiting for the owner |
 
 ## Route by what just happened

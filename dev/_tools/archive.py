@@ -14,9 +14,11 @@ Standard library only.
 The status must be one of the archived statuses in _meta/types.yaml and allowed for the record's
 type there. The record moves to _archive/ next to it by exclusive create: a file already there is
 an error, and nothing changes. Inbound links are found by running links.py --graph (beside this
-script) over the git repository that holds the record, plus the records already in that _archive/,
+script) over the git repository that holds the record, plus the files in every _archive/ there,
 which links.py skips. Each markdown link to the record is rewritten to the archived path, so it
-keeps resolving; the record's own relative links are rewritten for its new folder. A file that
+keeps resolving; the record's own relative links, a link to itself included, are rewritten for
+its new folder. A [[wikilink]] is left as it is: it resolves by file name, which the move keeps,
+and links.py does not check it. A file that
 links to the record in any other way, such as a backticked path in a contract's Inputs list
 (links.py checks those, but its graph holds only markdown links), stops the run before anything
 is written: a contract's Inputs are the owner's to change. The shelf's
@@ -140,8 +142,8 @@ def relink(text, here, there, change):
     return out, count
 
 
-def inbound(repo, record, dest_dir):
-    """Files in repo that link to record: links.py's graph, plus the records already archived."""
+def inbound(repo, record):
+    """Files in repo that link to record: links.py's graph, plus the files in every _archive/, which links.py skips."""
     fd, graph = tempfile.mkstemp(suffix=".jsonl")
     os.close(fd)
     try:
@@ -154,8 +156,8 @@ def inbound(repo, record, dest_dir):
     finally:
         os.unlink(graph)
     found = {(repo / a).resolve() for a, b in edges if (repo / b).resolve() == record}
-    if dest_dir.is_dir():
-        for f in dest_dir.glob("*.md"):
+    for f in repo.rglob(f"{ARCHIVE}/*.md"):
+        if f.is_file() and not any(p.startswith(".") for p in f.relative_to(repo).parts[:-1]):
             if relink(read(f), f.parent, f.parent, lambda p: p if p == record else None)[1]:
                 found.add(f.resolve())
     return sorted(found)
@@ -231,7 +233,7 @@ def main():
         print(f"{name}: {dest.relative_to(repo).as_posix()} already exists; nothing changed")
         return 1
     try:
-        moved = relink(with_status(text, status), record.parent, dest.parent, lambda p: p)[0]
+        moved = relink(with_status(text, status), record.parent, dest.parent, lambda p: dest if p == record else p)[0]
         index = (record.parent / "_index.md").resolve()
         listed = input_referrers(repo, record)
         if listed:
@@ -239,7 +241,7 @@ def main():
                 print(f"{f.relative_to(repo).as_posix()}: lists {name} in its Inputs; that contract changes first; nothing changed")
             return 1
         edits = {}
-        for f in inbound(repo, record, dest.parent):
+        for f in inbound(repo, record):
             if f == index:
                 continue  # generated: rebuilt below, never edited
             new, n = relink(read(f), f.parent, f.parent, lambda p: dest if p == record else None)

@@ -329,11 +329,23 @@ def test_memory_stages():
         assert parts and all(re.match(r"^\d+\. (script|small model|person)( \([^)]*\))?:", l) for l in parts), "every Check part names its checker"
         assert "Must not read: this run's reasoning" in check_text and "check.md" in check_text, "the small-model part is independent of the writer"
         assert "rerun `index.py lessons`" in text, "a keep-local lesson gets a reader (lessons/_index.md)"
-        assert "floor 2 is part 1's" in check_text, "the small model never reads the signals, so floor 2 is the script part's"
+        assert "Reads: `output/global/`, `references/promotion-floors.md`, `../../_shared/install.md`" in check_text, \
+            "part 2 resolves {icmem} from what it may read (re-verify N2)"
+        assert "`{icmem}/preferences.md`" in inputs, "step 3 writes it and step 4 searches it (re-verify N11)"
+        assert "floor 1 judges the rule, not the quoted Evidence" in check_text
+        assert "takes no lock" in check_text, "a part 2 run never waits on the writer's lock (re-verify N5)"
         assert "resumes" in steps[0] and "delete no signal" in text and "resumes {id}" in check_text, "a failed Check moves nothing; the next run resumes"
         assert "dropping only `src.project`" in text, "keep-local keeps src.commit, which basis: verified needs"
         floors = (root / "memory/01_write/references/promotion-floors.md").read_text(encoding="utf-8")
         assert "`src` is not judged" in floors, "floor 1 judges the rule text, not the provenance step 3 writes"
+        assert "The `## Evidence` section is not judged either" in floors, "floor 1 never fails on the quoted signal"
+        assert "Judged by the Check's script part" in floors, "the small model never reads the signals, so floor 2 is the script part's"
+        assert "`Signal:` line" in floors and "Signal: {" in (root / "_templates/lesson.md").read_text(encoding="utf-8"), \
+            "floor 3 is judged from the draft (re-verify N6)"
+        capture = (root / "_shared/memory-capture.md").read_text(encoding="utf-8")
+        assert "`python -I _tools/quotes.py`" in capture.split("## Check")[1], "a keep-out phrase stops a signal at capture (re-verify N9)"
+        assert not re.search(r"^\s*-\s*\{", (root / "_shared/preferences.md").read_text(encoding="utf-8"), re.M), \
+            "no template line that reads as a preference (re-verify N7)"
         assert sorted(p.name for p in (root / "memory").iterdir() if p.is_dir()) == ["01_write", "signals"], "promotion is folded into 01_write"
         assert (root / "memory/01_write/references/promotion-floors.md").is_file()
         assert "{icmem}" in (root / "_shared/install.md").read_text(encoding="utf-8"), "{icmem} needs its one home"
@@ -581,6 +593,9 @@ FAULTS = {
     "project-on-project-shelf": ("lessons/run-python-through-uv.md",
                                  SAMPLES["lessons/run-python-through-uv.md"].replace("src: {by: claude-code,", "src: {by: claude-code, project: scaffold,"),
                                  "src.project is a global lesson's provenance"),
+    "index-reads-differently": ("lessons/run-python-through-uv.md",
+                                SAMPLES["lessons/run-python-through-uv.md"].replace("basis: \"speaker's account\"", "basis: \"speaker's account\"  # c"),
+                                "index.py reads basis as"),
     "outside-anchor": ("lessons/run-python-through-uv.md",
                        SAMPLES["lessons/run-python-through-uv.md"].replace("tags: [uv]", "tags: &t [uv]"), "outside the frontmatter subset"),
 }
@@ -701,6 +716,17 @@ def test_secrets_scan_staged_content():
     assert code == 1 and "wide.txt:1: matches github-pat" in out, out
 
 
+def test_secrets_scan_ignored_signals():
+    ws = fresh()
+    sig = ws / "memory/signals/20261210T000002Z-codex.md"
+    sig.write_text(f"signal: correction\nstage: none\ncommit: abcdef1\nevent_at: \"2026-12-10T00:00:00Z\"\n\n> {secret_samples()['github-pat']}\n",
+                   encoding="utf-8")
+    assert run(["git", "check-ignore", "-q", str(sig)], ws).returncode == 0, "signals are never committed (re-verify N8)"
+    assert run(["git", "check-ignore", "-q", str(ws / "memory/signals/.gitkeep")], ws).returncode == 1
+    code, out = lint(ws, "--secrets", env={"PATH": "/usr/bin:/bin"})
+    assert code == 1 and "20261210T000002Z-codex.md:6: matches github-pat" in out, out
+
+
 def test_secret_patterns_quiet_on_this_repository():
     # The repository's own text, lint.py included, must pass its own scan, or every copy into _tools/ blocks a commit
     rx = {k: re.compile(v) for k, v in LINT.SECRETS.items()}
@@ -797,6 +823,21 @@ def test_mark_stale_lock_and_run():
     assert (ws / LINT.LOCK / "owner.json").is_file(), "the 01_write run keeps its lock"
 
 
+def test_mark_stale_orphaned_lock_is_reported():
+    ws = fresh()
+    path = stale_record(ws, "_tools/gone.py#f")
+    (ws / LINT.LOCK).mkdir()
+    code, out = lint(ws, "--mark-stale")
+    assert code == 0 and "skipped" in out and "no readable owner.json" in out and "orphaned" in out, out
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    (ws / LINT.LOCK / "owner.json").write_text(json.dumps({"pid": dead.pid, "host": LINT.socket.gethostname(),
+                                                            "start": "s", "run": "r1-codex"}), encoding="utf-8")
+    code, out = lint(ws, "--mark-stale")
+    assert code == 1 and "orphaned lock" in out and f"pid {dead.pid}" in out, out
+    assert "basis: not checked" in path.read_text(encoding="utf-8") and (ws / LINT.LOCK).is_dir(), "only the owner removes it"
+
+
 def test_mark_stale_leaves_other_edits_uncommitted():
     ws = fresh()
     path = stale_record(ws, "_tools/gone.py#f")
@@ -855,6 +896,22 @@ def test_archive_reverted_lesson():
     assert run([sys.executable, "-I", str(ws / "_tools/links.py")], ws).returncode == 0
     code, out = lint(ws)
     assert code == 0, out
+
+
+def test_archive_rewrites_archived_referrers_and_self_links():
+    ws = fresh()
+    path = ws / "decisions/integer-cents-for-money.md"
+    path.write_text(path.read_text(encoding="utf-8").replace(
+        "## Links\n", "## Links\n- related [Integer cents for money](integer-cents-for-money.md#context) - itself\n"), encoding="utf-8")
+    old = ws / "lessons/_archive/use-pip-directly.md"
+    old.write_text(old.read_text(encoding="utf-8").rstrip("\n") +
+                   "\n- related [Integer cents for money](../../decisions/integer-cents-for-money.md) - same era\n", encoding="utf-8")
+    commit_all(ws)
+    code, out = archive(ws, "decisions/integer-cents-for-money.md", "--dead")
+    assert code == 0 and "rewrote 1 link in lessons/_archive/use-pip-directly.md" in out, out
+    assert "](../../decisions/_archive/integer-cents-for-money.md)" in old.read_text(encoding="utf-8"), "re-verify V3 F13"
+    moved = (ws / "decisions/_archive/integer-cents-for-money.md").read_text(encoding="utf-8")
+    assert "](integer-cents-for-money.md#context) - itself" in moved, "a self link still resolves (re-verify V3 F14)"
 
 
 def test_archive_refuses_a_record_named_in_inputs():

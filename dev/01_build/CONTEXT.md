@@ -11,7 +11,7 @@ One job: make one change to the skill tree at `../../` (one work package), with 
 - Reference (every run): `../lessons/_index.md` (this project's lessons)
 - Reference (every run): `{icmem}/lessons/_index.md` (global lessons; a project lesson with the same key wins)
 - Reference (every run): `{icmem}/preferences.md` (the owner's preferences for every project)
-- Reference (every run): `../_shared/preferences.md` (this project's preferences; a line with the same key wins)
+- Reference (every run): `../_shared/preferences.md` (this project's preferences)
 
 Do NOT load: `../02_verify/`, earlier runs' `output/`, upstream files the change does not touch, the icmem design repository beyond the ADR a decision record names.
 

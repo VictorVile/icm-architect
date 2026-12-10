@@ -63,7 +63,7 @@ Every other fork file is added, not patched, and sits outside the hash block abo
 
 ## Open placeholders
 
-Two lines ship with a `{B<n>: ...}` placeholder that the fork's maintainer has not settled. `lint.py` prints each one it finds in a workspace as a warning, and the memory walk test (`references/memory.md`, item 7) asks about it.
+Two lines ship with a `{B<n>: ...}` placeholder that the fork's maintainer has not settled. `lint.py` prints each one it finds in a workspace as a warning, and the memory walk test (`references/memory.md`, item 8) asks about it.
 
 - `{B2: permission flags}` in `assets/templates/memory-CONTEXT.md`: the flags `claude -p` and `codex exec` need to write and commit without a person at the prompt. Until it is settled, the runner lines do not work as written; use the No CLI route there.
 - `{B4: uv on the git-hook PATH, probe at go-build}` in `references/memory.md`, Install slice 2: whether a pre-commit hook can find `uv` on Windows. Until it is settled, offer no hook that runs through `uv`.

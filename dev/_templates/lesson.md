@@ -18,5 +18,7 @@ src: {by: {agent}, files: [{path#symbol}], at: "{UTC date-time of this write}", 
 ## Evidence
 > {the owner's words or the failing check, verbatim; this is the evidence's one home}
 
+Signal: {the kind on the signal's signal: line, like the owner's correction or a failing test}
+
 ## Links
 - related [{title}]({relative path}) - {why this link matters}

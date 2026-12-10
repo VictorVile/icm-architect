@@ -5,5 +5,7 @@
 !.env.example
 # The memory/01_write lock: on disk only while a writer runs.
 .icmem-lock/
+# Signals are run outputs: memory/01_write deletes each once handled, and none is committed (memory/CONTEXT.md, Signals).
+/memory/signals/*.md
 # Python bytecode from running the dev tests.
 __pycache__/

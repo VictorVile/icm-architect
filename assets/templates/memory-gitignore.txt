@@ -5,3 +5,5 @@
 !.env.example
 # The memory/01_write lock at the workspace root: on disk only while a writer runs.
 /.icmem-lock/
+# Signals are run outputs: memory/01_write deletes each once handled, and none is committed (memory/CONTEXT.md, Signals).
+/memory/signals/*.md

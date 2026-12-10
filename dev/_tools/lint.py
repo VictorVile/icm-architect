@@ -24,8 +24,10 @@ then the type's sections in order, ending "## Links"; each link line is
 "- contradicts [T](path)" or "- related [T](path) - why", with no em dash and no link into a stage
 folder NN_*/; a lowercase kebab file name ending .md; no {placeholder} of the type's template left
 unfilled outside backticks; no title whose slug is another record's file name in the same shelf;
-one decided or active record per key in a shelf; an open record has basis "needs the speaker"
-and every stage in its blocks: exists; only an open record has blocks:.
+one decided or active record per key in a shelf; description, status and basis read the same
+by index.py, which writes them into _index.md (a comment after a quoted value is where they
+differ); an open record has basis "needs the speaker" and every stage in its blocks: exists; only
+an open record has blocks:.
 Across the workspace: every install answer in _shared/install.md is set; each {name}/ path, in
 backticks or in a link, has an answer there and exists; _meta/keep-out.txt holds no template
 {placeholder} line; each file in memory/signals/ has the signal shape (signal:, stage:, commit:,
@@ -43,7 +45,7 @@ frontmatter subset", as does a plain scalar YAML 1.1 would read as a date, numbe
 (quote it). The schema check knows only the keywords record.schema.json uses; any other fails.
 
 --secrets scans the files git reports changed (git status, untracked included) in the workspace
-and in {icmem}, and the staged copy of each file whose staged text differs from the working copy.
+and in {icmem}, every .md file in memory/signals/ (which .gitignore keeps out of git), and the staged copy of each file whose staged text differs from the working copy.
 It runs gitleaks with its default rules when gitleaks is on PATH; any non-zero exit, a leak or an
 error, fails. Otherwise it uses the built-in list in SECRETS. A hit names the file, line and rule,
 never the text. A scan that can't run fails.
@@ -55,13 +57,16 @@ script), so the stage that runs it reads "(status, stale)" there. A record alrea
 warning. It holds the memory/01_write lock (.icmem-lock/ at ROOT) while it runs: with --run ID it
 runs inside the 01_write run with that id and commits nothing; with no lock it takes the lock and
 commits the changed basis: lines and the rebuilt _index.md files with a Sources: trailer; with the
-lock held by another run it prints "skipped" and exits 0. A record that can't be read or written
+lock held by another run it prints "skipped" and exits 0. A lock with no readable owner.json is
+also "skipped", with a line saying it may be orphaned; a lock whose owner.json names a pid on this
+host that is not running is orphaned: it prints that and exits 1, and the owner removes it. A record that can't be read or written
 exits 1; a held file is reported, never retried.
 
 --blocked STAGE prints "blocked on <path>" for each open record whose blocks: names STAGE, and
 exits 1 if there is any.
 """
 import datetime
+import importlib.util
 import json
 import os
 import re
@@ -143,19 +148,15 @@ def split(text):
     return "", text
 
 
-def field(front, name):
-    m = re.search(rf"^{name}:\s*(.+)$", front, re.M)
-    if not m:
-        return ""
-    v = m.group(1).strip()
-    if v[:1] not in "\"'":
-        v = re.split(r"\s+#", v, maxsplit=1)[0]  # drop a YAML comment
-    if len(v) > 1 and v[0] == v[-1] == '"':
-        try:
-            return json.loads(v)  # YAML double quotes allow \u escapes
-        except ValueError:
-            return v[1:-1]
-    return v[1:-1] if len(v) > 1 and v[0] == v[-1] == "'" else v
+def index_field():
+    """index.py's own reader for one frontmatter line, loaded from beside this script."""
+    spec = importlib.util.spec_from_file_location("index_py", Path(__file__).resolve().with_name("index.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.field
+
+
+INDEXED = ("description", "status", "basis")  # the fields index.py writes into an _index.md line
 
 
 # ---------------------------------------------------------------- the YAML subset
@@ -687,7 +688,7 @@ def lint(root):
     icmem = umbrella(answers)
     if "icmem" in answers and not install_problems and icmem is None:
         problems.append(f"_shared/install.md: {{icmem}} {answers['icmem']} is not a folder")
-    count = 0
+    count, indexed = 0, index_field()
     for shelf, expected in shelves(root, types, icmem):
         stems, titles, keys = {}, {}, {}
         files = [(f, False) for f in notes(shelf)] + [(f, True) for f in notes(shelf / "_archive")]
@@ -706,6 +707,11 @@ def lint(root):
                 continue
             found, title = check_record(root, f, fm, body, types, schema, expected, archived)
             problems += [f"{name}: {x}" for x in found]
+            front = split(read(f))[0]
+            for k in INDEXED:
+                if isinstance(fm.get(k), str) and indexed(front, k) != fm[k]:
+                    problems.append(f"{name}: index.py reads {k} as {indexed(front, k)!r}, not {fm[k]!r}: "
+                                    f"drop the comment after the quoted value")
             other = stems.get(slugify(title))
             if title and other and other != f:
                 problems.append(f"{name}: its title's slug is the file name of {rel(root, other)}")
@@ -947,6 +953,10 @@ def secrets(root):
         except OSError as e:
             problems.append(f"cannot list changed files in {top.as_posix()}: {e}")
             continue
+        if top == root and (root / "memory/signals").is_dir():  # git-ignored, so git status leaves them out
+            listed = {f.resolve() for f, staged in files if staged is None}
+            files += [(f, None) for f in sorted((root / "memory/signals").glob("*.md"))
+                      if f.is_file() and f.resolve() not in listed]
         for f, staged in files:
             scanned += 1
             name = f.as_posix() + (" (staged)" if staged is not None else "")
@@ -1056,6 +1066,30 @@ def commit(root, paths, indexes):
               else f"not committed: {(r.stderr or r.stdout).strip()}")
 
 
+def alive(pid):
+    """Whether a process with this id runs on this machine. os.kill(pid, 0) would end it on Windows."""
+    if os.name == "nt":
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        k32.OpenProcess.restype = ctypes.c_void_p
+        k32.GetExitCodeProcess.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong))
+        k32.CloseHandle.argtypes = (ctypes.c_void_p,)
+        handle = k32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return k32.GetLastError() == 5  # ERROR_ACCESS_DENIED: it exists, owned by another user
+        code = ctypes.c_ulong()
+        k32.GetExitCodeProcess(handle, ctypes.byref(code))
+        k32.CloseHandle(handle)
+        return code.value == 259  # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
 def mark_stale(root, run):
     lock, took = root / LOCK, False
     try:
@@ -1064,10 +1098,19 @@ def mark_stale(root, run):
     except FileExistsError:
         try:
             data = json.loads((lock / "owner.json").read_text(encoding="utf-8"))
-            owner = data.get("run") if isinstance(data, dict) else None
+            data = data if isinstance(data, dict) else {}
         except (OSError, ValueError):
-            owner = None
-        if run is None or owner != run:
+            data = {}
+        if run is None or data.get("run") != run:
+            if not data:
+                print(f"skipped: {LOCK}/ has no readable owner.json. A memory/01_write run writes it just after "
+                      f"taking the lock; if none is starting, the lock is orphaned: tell the owner, who removes "
+                      f"{LOCK}/. Stale marking is off until then")
+                return 0
+            if data.get("host") == socket.gethostname() and isinstance(data.get("pid"), int) and not alive(data["pid"]):
+                print(f"orphaned lock: {LOCK}/ names run {data.get('run')}, pid {data['pid']} on this host, which is "
+                      f"not running. Tell the owner, who removes {LOCK}/; then run this step again")
+                return 1
             print("skipped: memory/01_write holds the lock; it runs this check before it releases it")
             return 0
     if took and run is not None:

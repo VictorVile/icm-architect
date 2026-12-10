@@ -13,6 +13,8 @@ Run from the workspace root.
 - Any other LLM with a CLI: the same sentence, through its non-interactive mode.
 - No CLI: nothing runs now. `AGENTS.md` routes the next session here while `signals/` holds a `.md` file.
 
+`01_write` Check part 2 alone runs through the same lines with the sentence `Run memory/01_write/CONTEXT.md Check part 2 for run {id}`.
+
 A fresh run of this stage never runs `../_shared/memory-capture.md`, so memory never captures its own writing.
 
 ## Signals
