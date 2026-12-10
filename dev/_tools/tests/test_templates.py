@@ -361,8 +361,8 @@ def upstream_hashes():
 def test_no_em_dashes():
     # Upstream text copied unedited into a workspace (its hash is in UPSTREAM.md) is upstream's (plan G19)
     roots, upstream = workspaces(), upstream_hashes()
-    files = added_files() + [p for r in roots for p in r.rglob("*") if p.is_file() and ".git" not in p.parts
-                             and hashlib.sha256(p.read_bytes()).hexdigest() not in upstream]
+    files = [p for p in set(added_files()) | {p for r in roots for p in r.rglob("*") if p.is_file() and ".git" not in p.parts}
+             if hashlib.sha256(p.read_bytes()).hexdigest() not in upstream]
     bad = [str(p) for p, text in text_files(files) if "\u2014" in text]
     assert not bad, f"ICM B2.18 forbids em dashes: {bad}"
 
