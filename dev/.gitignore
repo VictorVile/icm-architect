@@ -1,0 +1,7 @@
+# Appended to the workspace's .gitignore by the memory form.
+# Secrets live only here (ICM B5.10, icmem ADR 0015).
+.env
+.env.*
+!.env.example
+# The memory/01_write lock: on disk only while a writer runs.
+.icmem-lock/
