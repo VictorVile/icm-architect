@@ -1,9 +1,10 @@
-# Request: WP6, scripts/archive.py
+# Request: WP7, references/memory.md
 
-From the build plan (WP6, gap G14), for the run of 01_build that adds `scripts/archive.py`.
+From the build plan (WP7), for the run of 01_build that finishes `../references/memory.md`.
 
-Change: `archive.py <record> [--dead]` sets `reverted` (or `dead`), moves the record to its folder's `_archive/` with exclusive create (an existing target is an error), finds inbound links with `links.py --graph` run as a subprocess, and rewrites each one to the archived path. It does not commit, and acts only inside the repository that holds the record. Standard library only, its own copy of upstream's frontmatter helpers, upstream script style. Re-copied into `_tools/`; tests in `_tools/tests/`.
+Change: the memory form's recipe in upstream's form-reference shape (H1 with a hyphen, "When to use it", target tree, the copy table that `scaffold.py` reads, install slices that replace Build mode steps as a restructure: inventory, propose, the owner's go per file, overlays, then walk). It points to the templates, `types.yaml` and the script docstrings and restates none of them; it points to `system-map.md` for `map/`; it holds the uv line once and the `{B4: ...}` hook placeholder; it ends with "Walk test (this form)" (the six items of the plan's checklist 1b) and "Failure modes".
 
 Acceptance:
-1. On a scaffold with two records linking to a lesson, `archive.py` leaves `links.py` at 0 broken and `lint.py` at exit 0, and `git status` shows the move plus the rewritten referrers.
-2. `python -I _tools/tests/test_templates.py` passes; `cmp` of `../scripts/*.py` and `_tools/*.py` is silent.
+1. From the fork root, `python -I scripts/links.py . --skip templates --skip dev` reports 0 broken.
+2. `wc -l references/memory.md` is under 200.
+3. `scaffold.py` reads its table: `python -I _tools/tests/test_templates.py` passes.
