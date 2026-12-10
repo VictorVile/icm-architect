@@ -1,3 +1,4 @@
 pass
-part 1 (script): pass. lint.py --secrets, lint.py --mark-stale --run 20261210T204759Z-claude-code (0 marked stale), lint.py (12 records, 0 problems), quotes.py, links.py (0 broken), index.py decisions lessons: each exit 0.
-part 2 (small model): both global lessons have a verdict, written by a separate small-model checker: normalize-crlf-after-a-strict-bytes-decode keep-local, python-jsonschema-pattern-dollar-is-not-ecma keep-local.
+run: 20261210T210504Z-claude-code, resumes 20261210T205551Z-claude-code
+part 1 (script): pass. lint.py --secrets (0 problems), lint.py --mark-stale --run 20261210T210504Z-claude-code (0 marked stale), lint.py (14 records, 0 problems; drafts' Evidence checked against memory/signals/), quotes.py (0 mismatches), links.py (0 broken), index.py decisions lessons: each exit 0.
+part 2 (small model): every draft has a verdict, both kept from an earlier run. a-check-part-judges-only-what-its-own-inputs-show: keep-local (run: 20261210T205551Z-claude-code). a-gate-must-not-fail-what-an-earlier-step-requires: promote (run: 20261210T205551Z-claude-code).
