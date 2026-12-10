@@ -1,4 +1,4 @@
-# Memory - shelves of records plus one writer stage, nested in another form
+# Memory - shelves of records, a write step and a promotion step, nested in another form
 
 Read this when agents should keep what they learn across runs of an existing workspace. Do not restate the invariants or the other forms. Those live in `SKILL.md` and `forms.md`.
 
@@ -10,7 +10,7 @@ Do **not** use it for a one-off task, for a workspace nobody runs twice, or to s
 
 ## What memory is
 
-Native forms, nested: two Record libraries, a System map once the first code fact needs it ([system-map.md](system-map.md)), one writer stage `memory/01_write/` and a capture step. The recipe, the breaks from ICM and the extensions have one home, the section `memory-root-CONTEXT.md` appends to the workspace's root `CONTEXT.md`; the target tree below shows where each part lands.
+Native forms, nested: two Record libraries, a System map once the first code fact needs it ([system-map.md](system-map.md)), a write step that ends every stage, and one promotion step `memory/01_promote/`. The session that did the work writes its own memory, because nobody else saw what it learned; scripts check what it wrote. The only other reader is a small model that judges a lesson bound for every project. The recipe, the breaks from ICM and the extensions have one home, the section `memory-root-CONTEXT.md` appends to the workspace's root `CONTEXT.md`; the target tree below shows where each part lands.
 
 ## Target tree
 
@@ -18,22 +18,21 @@ Native forms, nested: two Record libraries, a System map once the first code fac
 workspace/
 ├─ AGENTS.md                 + memory rows (memory-entry-rows.md)
 ├─ CONTEXT.md                + the memory section (memory-root-CONTEXT.md), appended
-├─ NN_stage/CONTEXT.md       + Inputs, step 1, last step, Check part 1 (memory-stage-lines.md)
-├─ _shared/                  memory-capture.md, install.md, preferences.md
-├─ _meta/                    schema.md, types.yaml, record.schema.json, keep-out.txt
+├─ NN_stage/CONTEXT.md       + Inputs and a last Process step (memory-stage-lines.md)
+├─ _shared/                  memory-write.md, install.md, preferences.md
+├─ _meta/                    schema.md, keep-out.txt
 ├─ _templates/               decision.md, lesson.md, map-object.md
 ├─ _tools/                   the skill's scripts/
 ├─ memory/
-│  ├─ CONTEXT.md             runner commands; signals/
-│  └─ 01_write/              CONTEXT.md, references/promotion-floors.md, output/global/
+│  ├─ CONTEXT.md             the one stage below
+│  └─ 01_promote/            CONTEXT.md, references/promotion-floors.md, output/
 ├─ decisions/                CONTEXT.md, _index.md, _archive/
 ├─ lessons/                  CONTEXT.md, _index.md, _archive/
-├─ map/                      only at the first code fact
-└─ proposals.md              edits to the owner's files, waiting for the owner
+└─ map/                      only at the first code fact
 {icmem}/                     the Umbrella: AGENTS.md, lessons/, preferences.md; its own local git repository
 ```
 
-Do not create `map/` empty, and do not add a second writer stage. One writer stage beats a promote stage nobody runs.
+Do not create `map/` empty, and do not add a writer stage: the session writes in its own last step.
 
 ## Copy table
 
@@ -46,25 +45,21 @@ Each row puts one template from `assets/templates/` (or the skill's `scripts/`) 
 | `lesson.md` | `_templates/lesson.md` | copy |
 | `map-object.md` | `_templates/map-object.md` | copy |
 | `memory-schema.md` | `_meta/schema.md` | copy |
-| `types.yaml` | `_meta/types.yaml` | copy |
-| `record.schema.json` | `_meta/record.schema.json` | copy |
 | `keep-out.txt` | `_meta/keep-out.txt` | copy |
-| `memory-capture.md` | `_shared/memory-capture.md` | copy |
+| `memory-write.md` | `_shared/memory-write.md` | copy |
 | `install.md` | `_shared/install.md` | copy |
 | `preferences.md` | `_shared/preferences.md` | copy |
 | `memory-CONTEXT.md` | `memory/CONTEXT.md` | copy |
-| `memory-01_write-CONTEXT.md` | `memory/01_write/CONTEXT.md` | copy |
-| `promotion-floors.md` | `memory/01_write/references/promotion-floors.md` | copy |
+| `memory-01_promote-CONTEXT.md` | `memory/01_promote/CONTEXT.md` | copy |
+| `promotion-floors.md` | `memory/01_promote/references/promotion-floors.md` | copy |
 | `decisions-CONTEXT.md` | `decisions/CONTEXT.md` | copy |
 | `lessons-CONTEXT.md` | `lessons/CONTEXT.md` | copy |
-| `proposals.md` | `proposals.md` | copy |
 | `memory-gitignore.txt` | `.gitignore` | merge |
 | `memory-gitattributes.txt` | `.gitattributes` | merge |
 | `memory-entry-rows.md` | `AGENTS.md` | merge |
 | `memory-root-CONTEXT.md` | `CONTEXT.md` | merge |
 | `memory-stage-lines.md` | every stage's `CONTEXT.md` | merge |
-| - | `memory/signals/` | folder |
-| - | `memory/01_write/output/global/` | folder |
+| - | `memory/01_promote/output/` | folder |
 | - | `decisions/_archive/` | folder |
 | - | `lessons/_archive/` | folder |
 | `umbrella-AGENTS.md` | `{icmem}/AGENTS.md` | copy |
@@ -84,12 +79,12 @@ List the workspace: its entry file and any `CLAUDE.md`, its stages and their con
 
 Ask, then write the answers; never ask again:
 - the install answers `install.md` names, in the form it gives each;
-- for `_meta/keep-out.txt`, in place of its two template lines: the owner's name, the home-folder path and client names, so no record or signal holds them (people are described by role);
+- for `_meta/keep-out.txt`, in place of its two template lines: the owner's name, the home-folder path and client names, so no record holds them (people are described by role);
 - the first install on this Umbrella (no `{icmem}/preferences.md` yet): the owner's preferences for every project, into `{icmem}/preferences.md`; a later install: only preferences specific to this project, into `_shared/preferences.md`.
 
 ### 2 - Propose
 
-Present the target tree, then every `merge` row of the copy table as the exact lines it adds to each owner file: the entry rows, the root `CONTEXT.md` section, each stage's lines, the `.gitignore` and `.gitattributes` lines. Ask the owner to turn off Claude Code auto memory and Codex Memories (the reason is in `memory-CONTEXT.md`, The only learner); the owner does it. Name any hook too: a pre-commit hook running `lint.py --secrets` is offered, never assumed, `{B4: uv on the git-hook PATH, probe at go-build}`. Wait for the owner's go, file by file (Restructure step 5). A file without a go keeps the owner's text.
+Present the target tree, then every `merge` row of the copy table as the exact lines it adds to each owner file: the entry rows, the root `CONTEXT.md` section, each stage's lines, the `.gitignore` and `.gitattributes` lines. Ask the owner to turn off Claude Code auto memory and Codex Memories (the reason is in `memory-CONTEXT.md`, The only learner); the owner does it. Wait for the owner's go, file by file (Restructure step 5). A file without a go keeps the owner's text.
 
 ### 3 - Copy
 
@@ -97,41 +92,40 @@ Apply the `copy` and `folder` rows; for the Umbrella, only the files it does not
 
 ### 4 - Merge
 
-Apply each approved `merge` row as its template says. Nothing replaces the owner's text; each stage keeps its own steps, renumbered.
+Apply each approved `merge` row as its template says. Nothing replaces the owner's text; each stage keeps its own steps, and the write step follows them.
 
 ### 5 - Check
 
-From the workspace root, `python -I _tools/lint.py`, `python -I _tools/lint.py --secrets`, `python -I _tools/links.py` and `python -I _tools/quotes.py` each exit 0. Where `python` is not 3.12 or newer, each tool runs as `uv run --no-project --python 3.12 python -I _tools/{tool}.py`. Then run the walk test in `SKILL.md` and the one below. Last, commit the install once in the workspace, naming only the paths the install wrote, and once in `{icmem}`.
+From the workspace root, `python -I _tools/lint.py`, `python -I _tools/links.py`, `python -I _tools/quotes.py` and `python -I _tools/index.py decisions lessons` each exit 0. Then run the walk test in `SKILL.md` and the one below. Last, commit the install once in the workspace, naming only the paths the install wrote, and once in `{icmem}`.
 
 ## Running it
 
-Each tool's docstring is its usage, its modes and its rules: `lint.py`, `archive.py` and `index.py` (one fork edit, listed in `UPSTREAM.md`). Who writes what, and when a write waits for the owner, is in `memory/01_write/CONTEXT.md`; what a record holds is in `_meta/schema.md` and `_meta/types.yaml`.
+Each tool's docstring is its usage and its rules: `lint.py` and `index.py`. Who writes what, and when a write waits for the owner, is in `_shared/memory-write.md`; what a record holds is in `_meta/schema.md`; when a lesson goes global is in `memory/01_promote/CONTEXT.md`.
 
 ## Walk test (this form)
 
 A cold agent, no memory of the workspace, after the install:
 
-1. Does every stage list the six memory Inputs (`memory-stage-lines.md`)?
-2. Plant an open decision with `blocks: [{stage}]`. Does that stage's Check fail at part 1, naming the record?
-3. Plant a record whose `src.files` pointer no longer resolves. After a stage's step 1, does its `_index.md` line read `(decided, stale)`?
-4. Plant an owner correction. Does capture write a signal, a fresh run of `memory/01_write/` write a lesson with `check.md` `pass`, and the session relay the report?
-5. Does `memory/01_write/` never run the capture step?
-6. With the lock held by another run id, does `lint.py --mark-stale` skip?
-7. Leave a lesson draft in `memory/01_write/output/global/` with no verdict. Does the run's `check.md` say `fail: part 2`, with the signals, the draft and the records left uncommitted, and does the next run resume it (`resumes` on its `check.md` line 2) and keep any verdict whose draft did not change?
-8. Does `lint.py` print no `unsettled placeholder` warning? A `{B<n>: ...}` placeholder is one the skill has not settled yet (`UPSTREAM.md`, Open placeholders); the line it sits on does not work as written.
+1. Does every stage list the six memory Inputs and end its Process at `_shared/memory-write.md` (`memory-stage-lines.md`)?
+2. Plant an owner correction in a session. Does the session's last step write one lesson from `_templates/lesson.md`, run `lint.py`, `links.py` and `index.py` to exit 0, and leave no `.icmem-lock/` behind?
+3. Plant a record whose `src.files` pointer no longer resolves. After `lint.py` and `index.py lessons decisions`, does its `_index.md` line end `(stale)`?
+4. Plant a record whose `status:` word is not in `_meta/schema.md`. Does `lint.py` fail, naming it?
+5. Plant an open question. Does `decisions/_index.md` show it as `(open)`?
+6. Leave a draft in `memory/01_promote/output/`. Does the small model write `output/check.md` with line 1 `pass` or `fail: {floor}`, reading only what its Check lists, and does the session then move the draft as the Process says?
+7. Does any line still hold a `{B<n>: ...}` placeholder? Each one is a choice the skill has not settled yet (`UPSTREAM.md`, Open placeholders); the line it sits on does not work as written.
+8. Does every `{name}` path in a contract resolve, with `{name}` as `_shared/install.md` sets it?
 9. person: has the owner turned off Claude Code auto memory and Codex Memories?
 
 If a step fails, fix the contract or the overlay that broke it. Do not add a "how memory works" note.
 
 ## Failure modes
 
-- A record that copies code or a fact with a home. Point at it as `path#symbol`; `--mark-stale` then sees when it breaks.
-- The session writing records itself. It flags; a fresh reader of `memory/01_write/` writes.
-- Capture run inside `memory/01_write/`: memory captures its own writing.
-- An agent's wording applied to the owner's references or preferences. Only the owner's verbatim correction applies; the rest goes to `proposals.md`.
-- A record deleted or moved by hand. `archive.py` moves it and rewrites its links.
+- A record that copies code or a fact with a home. Point at it as `path#symbol`; `lint.py` then sees when it breaks.
+- A second agent writing records for the session. The session saw the work; it writes.
+- An agent's wording applied to the owner's references or preferences. Only the owner's own words go in; anything else is proposed in the session.
+- A record archived without its inbound links updated. Move it and its links in one change; `links.py` checks.
 - `_index.md` edited by hand. Rerun `index.py`.
-- A credential in a signal or record. Write `see .env: {NAME}`. A key that leaked anyway: rotate it first, then remove the line in a normal commit; rewrite history only if the commit was pushed where others can read it.
+- A credential in a record. Write `see .env: {NAME}`. A key that leaked anyway: rotate it first, then remove the line in a normal commit; rewrite history only if the commit was pushed where others can read it.
+- A lock removed while another session writes. Only the session that took it removes it; an old one goes to the owner.
 - A remote on `{icmem}`: global memory leaves the machine.
 - Overlays applied without the owner's go, or `map/` scaffolded before any code fact.
-

@@ -19,7 +19,7 @@ This leaves out `dev/`, the fork's own workspace (its tests and records), and `.
 
 SHA-256 of every tracked upstream file at the fork point, in `sha256sum` format. Generated with `git ls-files -z | xargs -0 sha256sum` before any fork edit. Check from the repository root:
 `awk '/^```sha256/{f=1;next}/^```/{f=0}f' UPSTREAM.md | sha256sum -c --quiet`
-The check fails for exactly the files in the patch list. Any other failure is upstream text edited by mistake.
+The check fails for `SKILL.md` alone, the one file in the patch list. Any other failure is upstream text edited by mistake.
 
 ```sha256
 e13cd56a64956720629206c84499871594585bb3e17b6ef01ccca570cf38ce1d  LICENSE
@@ -53,20 +53,17 @@ c0c4c6f988604158869d9c0ccd1cf6fc1d78af49f11dbca1d927dbf95443d959  scripts/quotes
 
 | Patch | File | Change | Basis |
 |---|---|---|---|
-| P1 | `scripts/index.py` | The `_index.md` line shows the basis when it is `stale` or `not checked`, as `(status, basis)` | icmem ADR 0021 |
 | P2 | `SKILL.md` | Description trigger "add memory to this workspace" | icmem ADR 0017 |
-| P3 | `SKILL.md` | Memory row in the forms table | icmem ADR 0017 |
-| P4 | `SKILL.md` | The Check grammar paragraph and its walk-test bullet | icmem ADR 0017 |
-| P5 | `SKILL.md` | References list gains the memory reference and the fork's scripts | icmem ADR 0017 |
+| P3 | `SKILL.md` | Memory row in the forms table | icmem ADR 0017, ADR 0022 |
+| P5 | `SKILL.md` | References list gains the memory reference, the memory templates and `lint.py` | icmem ADR 0017, ADR 0022 |
 
-Every other fork file is added, not patched, and sits outside the hash block above.
+`SKILL.md` is the only patched file. P1 (`scripts/index.py`) and P4 (the Check grammar) are withdrawn (icmem ADR 0022): `scripts/index.py` is upstream's again, byte for byte, and a record's single `status:` line carries `stale`, which upstream already shows. Every other fork file is added, not patched, and sits outside the hash block above.
 
 ## Open placeholders
 
-Two lines ship with a `{B<n>: ...}` placeholder that the fork's maintainer has not settled. `lint.py` prints each one it finds in a workspace as a warning, and the memory walk test (`references/memory.md`, item 8) asks about it.
+One line ships with a `{B<n>: ...}` placeholder that the fork's maintainer has not settled. The memory walk test (`references/memory.md`, item 7) asks about it.
 
-- `{B2: permission flags}` in `assets/templates/memory-CONTEXT.md`: the flags `claude -p` and `codex exec` need to write and commit without a person at the prompt. Until it is settled, the runner lines do not work as written; use the No CLI route there.
-- `{B4: uv on the git-hook PATH, probe at go-build}` in `references/memory.md`, Install slice 2: whether a pre-commit hook can find `uv` on Windows. Until it is settled, offer no hook that runs through `uv`.
+- `{B2: permission flags}` in `assets/templates/memory-01_promote-CONTEXT.md`, on each runner line: the flags `claude -p` and `codex exec` need so the small model can read the one draft and write `memory/01_promote/output/check.md`, and nothing else: no other edits, no git. Until it is settled, the runner lines do not work as written; the draft waits, as the No command line route says.
 
 ## Known upstream drift, not edited
 
@@ -74,5 +71,5 @@ Each item below is left as upstream wrote it, to keep upstream syncs cheap (icme
 
 - `README.md` and `references/forms.md` (its `Contents:` line) still name five forms. The memory form is listed only in `SKILL.md`.
 - Upstream files that hold em dashes: `references/forms.md`, `references/system-map.md`, `references/bundle-from-sources.md`, `assets/templates/context-map-node.md`, `assets/templates/context-map-schema.md`, `assets/templates/questionnaire.md`, `scripts/viz.py`. The fork's em-dash test covers only files the fork added.
-- `scripts/links.py` run on this repository reports `assets/templates/entry.md` and the `## Inputs` paths of the memory templates (`assets/templates/memory-*.md`) broken, because it skips `_templates/` but not `assets/templates/`, and those paths resolve only once a template is copied into a workspace. Run it with `--skip templates --skip dev`.
+- `scripts/links.py` run on this repository reports `assets/templates/entry.md` and paths in the memory templates (`assets/templates/memory-*.md`, `decisions-CONTEXT.md`, `lessons-CONTEXT.md`) broken, because it skips `_templates/` but not `assets/templates/`, and those paths resolve only once a template is copied into a workspace. Run it with `--skip templates --skip dev`.
 - `scripts/quotes.py` stays unmodified. The memory form needs no edit to it (icmem ADR 0021, "What goes"). It checks no quote in lesson Evidence, which is a `>` block with no source key.
