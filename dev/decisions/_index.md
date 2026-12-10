@@ -6,3 +6,4 @@
 - [Lock owner pid is the harness](lock-owner-pid-is-the-harness.md) - owner.json's pid is the harness ($PPID), measured: the shell's own $$ dies with each command (decided)
 - [Preference copy by identical line](preference-copy-by-identical-line.md) - lint.py calls a project preference a copy of a global one only when the whole line matches; it parses no keys (decided)
 - [Promotion floor 2 evidence check](promotion-floor-2-evidence-check.md) - Open: does lint.py check a draft lesson's Evidence verbatim against the signal files, since quotes.py cannot? (open)
+- [Session waits for 01 write](session-waits-for-01-write.md) - B6: the session waits for 01_write; the first measured wait is 59 seconds, by-hand route, not a fresh reader (decided)
