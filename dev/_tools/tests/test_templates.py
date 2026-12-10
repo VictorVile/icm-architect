@@ -219,6 +219,13 @@ def test_schema_names_icm_status_words():
     assert "`assets/templates/claim.md`" in schema, "the schema points at the claim template, never copies it"
 
 
+def test_archive_is_proposed_first():
+    """A1.19 and SKILL.md Restructure step 5: a move to _archive/ waits for the owner's go."""
+    rules = section((TEMPLATES / "memory-schema.md").read_text(encoding="utf-8"), "Rules")
+    line = next(l for l in rules.splitlines() if "_archive/" in l)
+    assert "proposes the move" in line and "after the owner's go" in line and "steps 4 and 5" in line, line
+
+
 def test_removed_pieces_are_gone():
     for name in ("memory-01_write-CONTEXT.md", "memory-capture.md", "proposals.md", "record.schema.json", "types.yaml"):
         assert not (TEMPLATES / name).exists(), f"assets/templates/{name} was removed (PLAN-V2 section 3)"
