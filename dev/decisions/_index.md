@@ -2,8 +2,8 @@
 # Decisions
 
 - [Fork change gate before eval](fork-change-gate-before-eval.md) - Open: how are fork changes gated until the B3 eval scenarios exist and the E1 gate can run? (open)
-- [Fork workspace in dev](fork-workspace-in-dev.md) - Open: does the fork's own workspace stay in dev/ (export-ignored) or move to the repository root? (open)
+- [Fork workspace in dev](fork-workspace-in-dev.md) - The fork's own workspace stays in dev/, export-ignored, not shipped; installs use git archive (Sy, Needs Sy #1) (decided)
 - [Lock owner pid is the harness](lock-owner-pid-is-the-harness.md) - owner.json's pid is the harness ($PPID), measured: the shell's own $$ dies with each command (decided)
 - [Preference copy by identical line](preference-copy-by-identical-line.md) - lint.py calls a project preference a copy of a global one only when the whole line matches; it parses no keys (decided)
 - [Promotion floor 2 evidence check](promotion-floor-2-evidence-check.md) - Open: does lint.py check a draft lesson's Evidence verbatim against the signal files, since quotes.py cannot? (open)
-- [Session waits for 01 write](session-waits-for-01-write.md) - B6: the session waits for 01_write; the first measured wait is 59 seconds, by-hand route, not a fresh reader (decided)
+- [Session waits for 01 write](session-waits-for-01-write.md) - B6: the session waits for 01_write; 59 s by-hand (not a fresh reader), then 80 s for the first fresh-reader subagent run (decided)
