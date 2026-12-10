@@ -2,9 +2,7 @@
 type: decision
 description: "Open: does lint.py check a draft lesson's Evidence verbatim against the signal files, since quotes.py cannot?"
 status: open
-basis: needs the speaker
 key: memory.promotion-floor-2-check
-blocks: [02_verify]
 tags: [promotion, floor, evidence, quotes, lint, needs-sy-2]
 src: {by: claude-code, at: "2026-12-10T20:04:47Z", commit: 76fbd77, files: [memory/01_write/references/promotion-floors.md, _tools/lint.py#evidence]}
 ---

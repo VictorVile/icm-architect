@@ -1,8 +1,7 @@
 ---
 type: decision
 description: "B6: the session waits for 01_write; 59 s by-hand (not a fresh reader), then 80 s for the first fresh-reader subagent run"
-status: decided
-basis: verified
+status: verified
 key: memory.write-wait
 tags: [b6, o9, wait, timing, 01_write, fresh-reader, runner, b2]
 src: {by: claude-code, at: "2026-12-10T20:17:20Z", commit: 27c0d3f, files: [memory/CONTEXT.md, _shared/memory-capture.md]}

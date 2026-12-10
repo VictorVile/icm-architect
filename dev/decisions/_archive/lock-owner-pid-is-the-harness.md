@@ -1,8 +1,7 @@
 ---
 type: decision
 description: "owner.json's pid is the harness ($PPID), measured: the shell's own $$ dies with each command"
-status: decided
-basis: verified
+status: verified
 key: memory.lock-owner-pid
 tags: [lock, owner.json, pid, ppid, harness, dead-owner, e-2w5, g3]
 src: {by: claude-code, at: "2026-12-10T20:04:53Z", commit: 8c32997, files: [memory/01_write/CONTEXT.md, _tools/lint.py#mark_stale]}

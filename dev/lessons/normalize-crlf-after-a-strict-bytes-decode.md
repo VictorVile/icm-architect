@@ -1,11 +1,10 @@
 ---
 type: lesson
 description: "Reading text as bytes and decoding keeps CRLF that read_text turned into LF: normalize CRLF to LF on read, and write with newline='' to keep CRLF on disk"
-status: active
-basis: verified
+status: verified
 key: python.strict-text-read
 tags: [crlf, lf, newline, read_bytes, read_text, decode, utf-8, frontmatter, line-endings, universal-newlines]
-src: {by: claude-code, commit: 3c2f726, files: [../scripts/lint.py#read_strict, ../scripts/lint.py#mark, _tools/tests/test_templates.py#test_mark_stale_keeps_crlf_and_run_needs_a_lock], at: "2026-12-10T20:46:07Z", event_at: "2026-12-10T20:43:18Z"}
+src: {by: claude-code, commit: 3c2f726, files: [../scripts/lint.py#mark_stale, _tools/tests/test_templates.py#test_pointer_rules], at: "2026-12-10T21:55:32Z"}
 ---
 # Normalize CRLF after a strict bytes decode
 

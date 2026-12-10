@@ -1,11 +1,10 @@
 ---
 type: lesson
 description: "python-jsonschema checks pattern with re.search, so $ also matches before a final newline; ECMA-262's $ does not. Turn $ into \\Z, and leave such values out of a differential test against it"
-status: active
-basis: verified
+status: verified
 key: jsonschema.pattern-anchor
 tags: [jsonschema, pattern, regex, ecma-262, re.search, dollar, "\\Z", trailing-newline, differential-test, oracle]
-src: {by: claude-code, commit: 3c2f726, files: [../scripts/lint.py#ecma, _tools/tests/test_templates.py#test_schema_checker_agrees_with_jsonschema], at: "2026-12-10T20:46:07Z", event_at: "2026-12-10T20:43:18Z"}
+src: {by: claude-code, commit: 3c2f726, files: [../scripts/lint.py#ecma, _tools/tests/test_templates.py#test_schema_checker_agrees_with_jsonschema], at: "2026-12-10T20:46:07Z"}
 ---
 # Python jsonschema pattern dollar is not ECMA
 
