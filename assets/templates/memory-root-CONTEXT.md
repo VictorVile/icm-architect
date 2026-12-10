@@ -16,7 +16,7 @@ The ICM repository is github.com/RinDig/Interpretable-Context-Methodology; its r
 
 - Promotion to global by floors and a small-model Check, with no count and no person gate, against `references/forms.md` (Context map: "The person stays the approval check", "Patterns require three independent occurrences").
 - The write step's Check writes no `check.md`: it is a step inside the calling stage, not a stage, so a fail stops that stage and the reply says why.
-- A `fail` in `memory/01_promote/check.md` stops the promotion, not the work: the lesson stays in the project.
+- A `fail` in `memory/01_promote/check.md` stops the promotion, not the work: the lesson stays in the project, or joins the global lesson that already says it.
 
 ## Memory: extensions (outside ICM)
 

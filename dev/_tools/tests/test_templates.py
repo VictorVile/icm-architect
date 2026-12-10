@@ -284,6 +284,20 @@ def test_promote_step():
     assert "reads the draft and writes `output/check.md`, nothing else" in check, "B2 narrowed"
     floors = (TEMPLATES / "promotion-floors.md").read_text(encoding="utf-8")
     assert "`status: not checked`" in floors and "signal" not in floors.lower().replace("`signal:` line", "")
+    process = section(text, "Process")
+    steps = re.split(r"\n(?=\d+\. )", process.strip())
+    # nothing leaves the workspace before its keep-out and secrets scripts pass, under the write lock
+    guard = next(i for i, st in enumerate(steps) if "`python -I _tools/quotes.py`" in st)
+    move = next(i for i, st in enumerate(steps) if "`{icmem}/lessons/{slug}.md`" in st)
+    assert guard < move and "`python -I _tools/lint.py`" in steps[guard] and "lock" in steps[guard], steps[guard]
+    # floor 4, same as a global lesson: the draft goes, the global lesson stays the one home
+    same = [st for st in steps if "same as" in st]
+    assert same and "Delete the draft" in same[0] and "never kept" in same[0], same
+    assert "`same as {icmem}/lessons/{slug}.md`" in check, "the Check names the global lesson a floor 4 fail repeats"
+    # after the move: scripts again, then commits that keep the verdict, then the lock goes
+    tail = "\n".join(steps[move:])
+    assert "`python -I _tools/links.py`" in tail and "quoting line 1 of `output/check.md`" in tail, tail
+    assert "Commit in `{icmem}`" in tail and "in the workspace" in tail and "Remove the lock" in tail, tail
 
 
 def stage_dirs(root):
