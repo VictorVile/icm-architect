@@ -41,18 +41,14 @@ def stage_contract(lines_md):
     """A minimal owner stage with memory-stage-lines.md applied the way its text says."""
     sections = dict(re.findall(r"^## (\w+)\n(.*?)(?=^## |\Z)", lines_md, re.S | re.M))
     inputs = [l for l in sections["Inputs"].splitlines() if l.startswith("- Reference")]
-    first = next(l for l in sections["Process"].splitlines() if l.startswith("1. "))
-    last = next(l for l in sections["Process"].splitlines() if "memory-capture.md" in l and l.startswith("- "))
-    check = next(l for l in sections["Check"].splitlines() if l.startswith("1. "))
-    outputs = [l for l in sections.get("Outputs", "").splitlines() if l.startswith("- ")]
+    last = next(l for l in sections["Process"].splitlines() if "memory-write.md" in l and l.startswith("- "))
     return "\n".join([
         f"# {STAGE} - build one thing", "", "One job: build the thing the run asks for.", "",
         "## Inputs", *inputs, "- Working (this run): `output/`", "",
-        "## Process", first, "2. If a reference input is missing or empty, stop and say which.",
-        "3. Build the thing into `output/`.", "4. " + last[2:], "",
-        "## Outputs", "- the thing -> `output/`", *outputs, "",
-        "## Check", check.replace("{NN}_{stage-name}", STAGE),
-        "2. person: the owner reads `output/`.", "",
+        "## Process", "1. If a reference input is missing or empty, stop and say which.",
+        "2. Build the thing into `output/`.", "3. " + last[2:], "",
+        "## Outputs", "- the thing -> `output/`", "",
+        "## Check", "person: the owner reads `output/`.", "",
     ])
 
 
