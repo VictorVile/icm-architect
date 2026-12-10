@@ -1,15 +1,9 @@
-# Request: WP8, SKILL.md patches P2 to P5
+# Request: WP9, re-copy, patch list, sync check
 
-From the build plan (WP8, gaps G20, G21, G31), for the run of 01_build that patches `../SKILL.md`.
+From the build plan (WP9).
 
-Change:
-- P2: the description gains the trigger "add memory to this workspace" (icmem ADR 0017).
-- P3: a forms-table row after System map: Memory, "shelves of records plus one writer stage, nested in another form", "agents should keep what they learn across runs".
-- P4: one paragraph after the invariants stating the Check grammar once (invariant 6 untouched; `references/core.md` and `assets/templates/stage-CONTEXT.md` untouched, G20); one walk-test bullet after the last one: "Does every Check part name its checker and its inputs?"
-- P5: the References list gains `references/memory.md`, "Memory: see references/memory.md" for its templates (no list copy), and one-liners for `lint.py` and `archive.py`.
-- README L17 and forms.md L5 stay as upstream wrote them (G31).
+Change: copy `../scripts/*.py` into `_tools/` again; the patch list in `../UPSTREAM.md` is final as P1 `scripts/index.py` and P2 to P5 `SKILL.md`, every other fork file added and outside the hash base.
 
 Acceptance:
-1. `git diff 8bc2f56 -- SKILL.md` shows only additions (the description line excepted: P2 is an insertion inside it).
-2. No em dash.
-3. `python -I scripts/links.py . --skip templates --skip dev` from the fork root reports 0 broken.
+1. `for f in ../scripts/*.py; do cmp "$f" "_tools/${f##*/}"; done` prints nothing.
+2. From `..`, the `sha256sum -c` line in `../UPSTREAM.md` fails for exactly the patch-list files, and `git diff --stat 8bc2f56` lists only those plus added files.

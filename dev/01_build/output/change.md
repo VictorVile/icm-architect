@@ -1,16 +1,13 @@
-# Change: WP8, SKILL.md patches P2 to P5
+# Change: WP9, re-copy, patch list, sync check
 
 ## Acceptance
-1. `git diff 8bc2f56 -- SKILL.md`: 6 lines added, 1 line replaced. The replaced line is the description (P2), the same text with `"add memory to this workspace",` inserted after "context map,"; YAML holds it on one line, so an insertion shows as a replaced line.
-2. `grep -c` of the em dash in `SKILL.md`: 0.
-3. `python -I scripts/links.py . --skip templates --skip dev` from the fork root: 8 files, 18 links and inputs checked, 0 broken.
-4. `python -I _tools/tests/test_templates.py`: 24 passed; `lint.py`, `links.py`, `quotes.py` from `dev/` exit 0.
+1. `cp ../scripts/*.py _tools/`, then `cmp` of each `../scripts/*.py` with `_tools/`: prints nothing.
+2. From `..`: the `sha256sum -c --quiet` line in `UPSTREAM.md` exits 1 with exactly `SKILL.md: FAILED` and `scripts/index.py: FAILED` (2 of 25). `git diff --name-status 8bc2f56` outside `dev/` lists `M SKILL.md`, `M scripts/index.py`, and every other path as `A`.
+3. `UPSTREAM.md`'s patch list already reads P1 `scripts/index.py`, P2 to P5 `SKILL.md`, and "Every other fork file is added"; no edit was needed.
 
-## Notes
-- P3's row ends with a link to `references/memory.md`, since Build step 2 sends the agent to `forms.md`, which does not hold the memory form.
-- P4: the Check grammar is stated once, in `SKILL.md`, after the invariants. Invariant 6, `references/core.md` L50 ("Exactly one check") and `assets/templates/stage-CONTEXT.md` L24 are untouched: a Check with parts is still one gate, so they stay true (plan G20, icmem ADR 0017 "touches only SKILL.md").
-- P5: new bullets only; the upstream template and scripts bullets are unchanged, and "the five forms" (L118) still describes `forms.md`, which holds five. `README.md` L17 stays (plan G31, listed as drift in `UPSTREAM.md`).
-- `UPSTREAM.md` already lists P2 to P5 for `SKILL.md`.
+## Also run
+- From `dev/`: `test_templates.py` and `pytest` 24 passed; `lint.py` 0 problems; `--secrets` 0 problems; `links.py` 0 broken; `quotes.py` ok; `index.py decisions lessons` leaves the indexes unchanged.
+- From `..`: `scripts/links.py . --skip templates --skip dev` 0 broken; `git archive HEAD | tar -t` has 0 `dev/` paths and holds `SKILL.md`, `UPSTREAM.md`, `references/memory.md`, `scripts/lint.py`, `scripts/archive.py`.
 
 ## Files
-- `../SKILL.md`
+- none in the skill tree; `_tools/` copies already current.
