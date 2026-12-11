@@ -1,0 +1,5 @@
+# Added to the workspace's .gitattributes by the memory form, after the owner's go. Every line names a memory path, so the owner's other files keep their own settings.
+# Generated catalogs: keep both sides of concurrent adds; rerun index.py to settle.
+decisions/_index.md merge=union
+lessons/_index.md merge=union
+map/**/_index.md merge=union
