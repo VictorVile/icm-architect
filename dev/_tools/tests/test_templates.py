@@ -330,7 +330,7 @@ def test_promote_step():
     assert "`same as {icmem}/lessons/{slug}.md`" in check, "the Check names the global lesson a floor 4 fail repeats"
     # after the move: scripts again, then commits that keep the verdict, then the lock goes
     tail = "\n".join(steps[move:])
-    assert "`python -I _tools/links.py`" in tail and "quoting line 1 of `output/check.md`" in tail, tail
+    assert "`python -I _tools/links.py`" in tail and "quoting the line 1 kept above" in tail, tail
     assert "Commit in `{icmem}`" in tail and "in the workspace" in tail and "Remove the lock" in tail, tail
     # check.md goes before the commits, so its deletion is committed and nothing is left behind
     commit_step = next(st for st in steps if "Commit in `{icmem}`" in st)

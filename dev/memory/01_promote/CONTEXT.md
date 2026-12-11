@@ -15,9 +15,9 @@ One job: decide whether a draft lesson goes to the Umbrella or stays in this pro
 3. Take the write lock as `../../_shared/memory-write.md` step 1 says. Before anything moves, `python -I _tools/lint.py` and `python -I _tools/quotes.py` exit 0 with the draft still here, so no secret and no phrase from `_meta/keep-out.txt` reaches the Umbrella. On a fail, remove the lock, fix the draft, and start again at step 2.
 4. Move the draft by line 1 of `output/check.md`:
    - `pass`: to `{icmem}/lessons/{slug}.md`, then `python -I _tools/index.py {icmem}/lessons` (with `{icmem}` as `install.md` sets it). A file already at that path is never overwritten: tell the owner and stop there.
-   - `fail` on floor 4, `same as` a global lesson: that lesson is the fact's one home, and a second is never kept. Delete the draft. If its `## Evidence` quote is not in that lesson yet, add it there, in place.
+   - `fail` on floor 4, `same as` a global lesson: that lesson is the fact's one home, and a second is never kept. Delete the draft. If its `## Evidence` quote is not in that lesson yet, add the quote and its `Learned from:` line there, in place.
    - any other `fail`: the lesson stays in this project. Move it to `../../lessons/{slug}.md`, drop `src.project`, and run `python -I _tools/index.py lessons`.
-5. Keep line 1 of `output/check.md` for the commit messages, then delete `output/check.md`. `python -I _tools/lint.py` and `python -I _tools/links.py` exit 0. Commit in `{icmem}` what step 4 changed there, and in the workspace the draft's removal, the removal of `output/check.md` if it was committed, and what step 4 wrote, each commit message quoting line 1 of `output/check.md`: git keeps the verdict, and no deletion is left uncommitted.
+5. Keep line 1 of `output/check.md` for the commit messages, then delete `output/check.md`. `python -I _tools/lint.py` and `python -I _tools/links.py` exit 0. Commit in `{icmem}` what step 4 changed there, and in the workspace the draft's removal, the removal of `output/check.md` if it was committed, and what step 4 wrote, each commit message quoting the line 1 kept above: git keeps the verdict, and no deletion is left uncommitted.
 6. Remove the lock. The reply tells the owner where the lesson went, and the verdict line.
 
 ## Outputs

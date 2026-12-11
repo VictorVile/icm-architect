@@ -2,4 +2,4 @@
 # Lessons
 
 - [A rewrite keeps every step its decision does not remove](a-rewrite-keeps-every-step-its-decision-does-not-remove.md) - When a contract is rewritten under a decision that amends it, check each step the old text had against the decision's list of what goes; a step not on that list stays (speaker's account)
-- [Normalize CRLF after a strict bytes decode](normalize-crlf-after-a-strict-bytes-decode.md) - Reading text as bytes and decoding keeps CRLF that read_text turned into LF: normalize CRLF to LF on read, and write with newline='' to keep CRLF on disk (verified)
+- [Keep line endings by reading and writing with newline empty](keep-line-endings-by-reading-and-writing-with-newline-empty.md) - Text read with newline='' or decoded from bytes keeps its CR: parse lines with patterns that stop at CR as well as LF, never normalize, and write back with newline='' so each file keeps its own endings (verified)
