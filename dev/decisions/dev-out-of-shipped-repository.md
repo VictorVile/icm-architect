@@ -2,9 +2,8 @@
 type: decision
 description: "Open: is UPSTREAM.md's install note (git archive, or delete dev/ after a copy) enough, or should dev/ leave the shipped repository?"
 status: open
-key: fork.shipped-tree
 tags: [dev, install, readme, upstream, git-archive, gemini, skills-dir, branch, repository]
-src: {by: claude-code, at: "2026-12-10T21:55:32Z", commit: 3c2f726, files: [../UPSTREAM.md]}
+src: {at: "2026-12-10T21:55:32Z", commit: 3c2f726, files: [../UPSTREAM.md]}
 ---
 # Dev out of shipped repository
 

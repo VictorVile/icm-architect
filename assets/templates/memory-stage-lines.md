@@ -8,7 +8,7 @@ Add these Reference lines:
 - Reference (every run): `../_shared/install.md` (sets `{icmem}`, the Umbrella folder the lines below start with)
 - Reference (every run): `../decisions/_index.md` (jump from it to a record; never crawl the folder)
 - Reference (every run): `../lessons/_index.md` (this project's lessons)
-- Reference (every run): `{icmem}/lessons/_index.md` (global lessons; a project lesson with the same key wins)
+- Reference (every run): `{icmem}/lessons/_index.md` (global lessons; a project lesson that links one as overridden wins)
 - Reference (every run): `{icmem}/preferences.md` (the owner's preferences for every project)
 - Reference (every run): `../_shared/preferences.md` (this project's preferences)
 

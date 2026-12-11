@@ -2,9 +2,8 @@
 type: decision
 description: "Signals are run outputs: 01_write deletes each once handled, none is committed; the committed report says where each went"
 status: verified
-key: memory.signal-lifecycle
 tags: [signals, run-output, git-rm, commit, report, capture, delete]
-src: {by: claude-code, at: "2026-12-10T20:46:07Z", commit: 3c2f726, files: [../assets/templates/memory-root-CONTEXT.md, ../assets/templates/memory-capture.md]}
+src: {at: "2026-12-10T20:46:07Z", commit: 3c2f726, files: [../assets/templates/memory-root-CONTEXT.md, ../assets/templates/memory-capture.md]}
 ---
 # Signals deleted never committed
 

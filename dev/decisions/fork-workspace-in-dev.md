@@ -2,9 +2,8 @@
 type: decision
 description: "The fork's own workspace stays in dev/, export-ignored, not shipped; installs use git archive (Sy, Needs Sy #1)"
 status: "speaker's account"
-key: fork.workspace-folder
 tags: [dev, workspace, export-ignore, git-archive, install, needs-sy-1]
-src: {by: claude-code, at: "2026-12-10T21:55:32Z", commit: 3ad0054, files: [../.gitattributes, _tools/tests/test_templates.py#test_install_archive_leaves_dev_out]}
+src: {at: "2026-12-10T21:55:32Z", commit: 3ad0054, files: [../.gitattributes, _tools/tests/test_templates.py#test_install_archive_leaves_dev_out]}
 ---
 # Fork workspace in dev
 

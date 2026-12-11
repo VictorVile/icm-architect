@@ -2,9 +2,8 @@
 type: decision
 description: "lint.py calls a project preference a copy of a global one only when the whole line matches; it parses no keys"
 status: verified
-key: preferences.copy-rule
 tags: [preferences, copy, duplicate, lint, identical, g9]
-src: {by: claude-code, at: "2026-12-10T20:04:52Z", commit: 76fbd77, files: [_tools/lint.py#preferences]}
+src: {at: "2026-12-10T20:04:52Z", commit: 76fbd77, files: [_tools/lint.py#preferences]}
 ---
 # Preference copy by identical line
 

@@ -28,14 +28,14 @@ An archived record keeps its status and lives in its shelf's `_archive/`: the fo
 
 - `type`, `status`: the words above.
 - `description`: one line; `_index.md` shows it.
-- `key`: what the record governs, like `python.run-command`; a project lesson with the same key as a global one wins.
 - `tags`: words a later `rg` search might use.
-- `src`: where the record came from, and the pointers it rests on, on one line as the template writes it. `by` (the agent), `at` (UTC date-time of the write), `commit`, and `files`, each a `path#symbol` pointer from the workspace root, inside its git repository, that `_tools/lint.py` follows. A global lesson adds `project`. An outside source goes in `cites` as `{url, accessed, internal}`, with `internal: true` for a non-public source; it points, never copies.
+- `src`: where the record came from, and the pointers it rests on, on one line as the template writes it. `at` (UTC date-time of the write), `commit`, and `files`, each a `path#symbol` pointer from the workspace root, inside its git repository, that `_tools/lint.py` follows. A global lesson adds `project`, and only a global lesson. An outside source is a plain `url`; it points, never copies.
 
 ## Rules
 
-- File names are lowercase kebab slugs that name the fact.
+- File names are lowercase kebab slugs that name the fact; the slug is a record's only id.
 - A record never copies what code, git or another home already holds; it points at it.
 - `## Links` lines read `- related [{title}]({relative path}) - {why}`. A link never points into a stage folder; a stage file a record rests on goes in `src.files`.
+- A project lesson that overrides a global one says so in its `## Links`: `- related [{title}]({icmem}/lessons/{slug}.md) - overridden in this project: {why}`.
 - A correction edits the one record in place; git is the history.
 - A record that no longer holds moves to its shelf's `_archive/` by hand, never on the session's own say: the session proposes the move in the session, with every link to it it found, and moves it after the owner's go (the icm-architect skill's `SKILL.md`, Restructure mode, steps 4 and 5). The move and the updated links are one change; `python -I _tools/links.py` checks it.

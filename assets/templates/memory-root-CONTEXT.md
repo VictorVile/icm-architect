@@ -12,11 +12,13 @@ The ICM repository is github.com/RinDig/Interpretable-Context-Methodology; its r
 - Entry file `AGENTS.md`, stage folders `NN_name`, one `## Check` that writes `check.md`, Inputs as backticked paths: icm-architect's.
 - Size: a contract under 80 lines, a reference under 200: the ICM repository's, since icm-architect gives no line limits.
 
-## Memory: breaks from the skill's rules
+## Memory: breaks from ICM
 
 - Promotion to global by floors and a small-model Check, with no count and no person gate, against `references/forms.md` (Context map: "The person stays the approval check", "Patterns require three independent occurrences").
 - The write step's Check writes no `check.md`: it is a step inside the calling stage, not a stage, so a fail stops that stage and the reply says why.
 - A `fail` in `memory/01_promote/check.md` stops the promotion, not the work: the lesson stays in the project, or joins the global lesson that already says it.
+- Preferences grow while the work runs. ICM sets them once, at setup: the questionnaire's answers go into `_shared/` and "no run should ever re-ask them" (`assets/templates/questionnaire.md` in the icm-architect skill), and the ICM repository bakes its questionnaire answers into the workspace files once (`_core/CONVENTIONS.md`, Questionnaire). Here a session adds the owner's own verbatim words to `{icmem}/preferences.md` or `_shared/preferences.md` while it works, and commits them in the repository it wrote (`_shared/memory-write.md`, steps 2, 5 and 6). Nothing inferred goes in: a wording of the session's own waits for the owner's go.
+- `{icmem}` stays a placeholder in every contract and `AGENTS.md` row that names it, read from its one line in `_shared/install.md` (Memory: placeholders), against the ICM repository's `_core/placeholder-syntax.md`, where setup replaces every placeholder and is done only when none remains. Writing the path into each file would copy one fact into every file that names it, against the skill's invariant 8: one home per fact; a link beats a copy.
 
 ## Memory: extensions (outside ICM)
 

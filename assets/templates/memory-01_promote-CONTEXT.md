@@ -17,7 +17,7 @@ One job: decide whether a draft lesson goes to the Umbrella or stays in this pro
    - `pass`: to `{icmem}/lessons/{slug}.md`, then `python -I _tools/index.py {icmem}/lessons` (with `{icmem}` as `install.md` sets it). A file already at that path is never overwritten: tell the owner and stop there.
    - `fail` on floor 4, `same as` a global lesson: that lesson is the fact's one home, and a second is never kept. Delete the draft. If its `## Evidence` quote is not in that lesson yet, add it there, in place.
    - any other `fail`: the lesson stays in this project. Move it to `../../lessons/{slug}.md`, drop `src.project`, and run `python -I _tools/index.py lessons`.
-5. `python -I _tools/lint.py` and `python -I _tools/links.py` exit 0. Commit in `{icmem}` what step 4 changed there, and in the workspace the draft's removal and what step 4 wrote, each commit message quoting line 1 of `output/check.md`: git keeps the verdict. Then delete `output/check.md`.
+5. Keep line 1 of `output/check.md` for the commit messages, then delete `output/check.md`. `python -I _tools/lint.py` and `python -I _tools/links.py` exit 0. Commit in `{icmem}` what step 4 changed there, and in the workspace the draft's removal, the removal of `output/check.md` if it was committed, and what step 4 wrote, each commit message quoting line 1 of `output/check.md`: git keeps the verdict, and no deletion is left uncommitted.
 6. Remove the lock. The reply tells the owner where the lesson went, and the verdict line.
 
 ## Outputs

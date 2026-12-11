@@ -2,9 +2,8 @@
 type: lesson
 description: "Give each criterion of a staged check to the part whose allowed inputs hold its evidence; a part asked to judge what it may not read fails every item"
 status: verified
-key: contract.check-part-inputs
 tags: [check, gate, criterion, floor, inputs, checker, small-model, script, reader, contract, verdict]
-src: {by: claude-code, commit: 00e0670, files: [memory/01_write/references/promotion-floors.md, _tools/lint.py#evidence], at: "2026-12-10T20:56:47Z"}
+src: {commit: 00e0670, files: [memory/01_write/references/promotion-floors.md, _tools/lint.py#evidence], at: "2026-12-10T20:56:47Z"}
 ---
 # A check part judges only what its own inputs show
 

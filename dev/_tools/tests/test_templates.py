@@ -35,7 +35,8 @@ TEMPLATES = FORK / "assets/templates"
 SCAFFOLD = pathlib.Path(__file__).resolve().parent / "scaffold.py"
 FORK_POINT = "8bc2f5610d3843b3ffa31a142effe6b6337fef3c"  # UPSTREAM.md, Fork point
 AGENTS_MAX = 60  # SKILL.md invariant 2: the entry file stays "Under ~60 lines"; read as 60 or fewer
-REMOVED_FIELDS = ("basis", "event_at", "disputed", "contradicts", "blocks")  # PLAN-V2 decisions 4, 7, 8
+REMOVED_FIELDS = ("basis", "event_at", "disputed", "contradicts", "blocks",  # PLAN-V2 decisions 4, 7, 8
+                  "key", "cites", "accessed", "Signal")  # icmem ADR 0022, follow-up decisions 2 to 4
 GIT_ENV = {"GIT_AUTHOR_NAME": "test", "GIT_AUTHOR_EMAIL": "test@example.invalid",
            "GIT_COMMITTER_NAME": "test", "GIT_COMMITTER_EMAIL": "test@example.invalid"}
 NO_GITLEAKS = {"PATH": "/usr/bin:/bin"}
@@ -68,34 +69,35 @@ def record(fm, title, sections, links=()):
 SAMPLES = {
     "decisions/fork-workspace-folder.md": record(
         'type: decision\ndescription: "Where the fork keeps its own workspace"\nstatus: open\n'
-        'key: "fork.workspace-folder"\ntags: [dev, workspace]\n'
-        'src: {by: claude-code, files: [_tools/index.py#main], at: "2026-12-10T00:00:00Z"}',
+        'tags: [dev, workspace]\n'
+        'src: {files: [_tools/index.py#main], at: "2026-12-10T00:00:00Z"}',
         "Fork workspace folder", [("Decision", "Should the workspace live in dev/?"), ("Context", "Method apart from instance."),
                                   ("Rejected", "- the root: mixes method and instance"), ("Consequences", "- 01_build waits")],
         ["- related [Integer cents for money](integer-cents-for-money.md) - same build"]),
     "decisions/integer-cents-for-money.md": record(
         'type: decision\ndescription: "Money is integer cents"\nstatus: verified\n'
-        'key: money.representation\ntags: [money]\n'
-        'src: {by: codex, at: "2026-12-09T10:00:00Z", commit: abcdef1, files: ["_tools/index.py#main"]}',
+        'tags: [money]\n'
+        'src: {at: "2026-12-09T10:00:00Z", commit: abcdef1, files: ["_tools/index.py#main"]}',
         "Integer cents for money", [("Decision", "Store money as integer cents."), ("Context", "Floats lost cents."),
                                     ("Rejected", "- floats: rounding"), ("Consequences", "- every amount is an int")]),
     "lessons/run-python-through-uv.md": record(
         "type: lesson\ndescription: \"Run tools through uv\"\nstatus: \"speaker's account\"\n"
-        'key: python.run-command\ntags: [uv]\nsrc: {by: claude-code, files: [_tools/index.py#main], at: "2026-12-10T00:00:00Z"}',
-        "Run python through uv", [("Lesson", "Use uv."), ("Applies when", "Running a tool."), ("Evidence", "> use uv\n\nSignal: the owner's correction")]),
+        'tags: [uv]\nsrc: {files: [_tools/index.py#main], at: "2026-12-10T00:00:00Z"}',
+        "Run python through uv", [("Lesson", "Use uv."), ("Applies when", "Running a tool."), ("Evidence", "> use uv\n\nLearned from: the owner's correction")],
+        ["- related [Prefer small commits]({icmem}/lessons/prefer-small-commits.md) - overridden in this project: a tool change is its own commit"]),
     "lessons/_archive/use-pip-directly.md": record(
         'type: lesson\ndescription: "Install with pip"\nstatus: "speaker\'s account"\n'
-        'key: python.install\nsrc: {by: codex, files: [gone.py#nothing], at: "2026-12-08T00:00:00Z"}',
+        'src: {files: [gone.py#nothing], at: "2026-12-08T00:00:00Z"}',
         "Use pip directly", [("Lesson", "Use pip."), ("Applies when", "Installing."), ("Evidence", "> pip")]),
     "map/objects/tools/index-script.md": "---\ntype: object\ncluster: tools\nuniverse: live\nstatus: stub\nentity: _tools/index.py\n---\n\n# Index script\n",
     "memory/01_promote/output/quote-paths-with-spaces.md": record(
         'type: lesson\ndescription: "Quote a path that holds a space"\nstatus: "speaker\'s account"\n'
-        'key: shell.quote-paths\nsrc: {by: claude-code, at: "2026-12-10T00:00:00Z", project: scaffold, commit: abcdef1}',
+        'src: {at: "2026-12-10T00:00:00Z", project: scaffold, commit: abcdef1}',
         "Quote paths with spaces", [("Lesson", "Quote paths."), ("Applies when", "A shell command names a path."),
-                                    ("Evidence", "> quote any path that holds a space\n\nSignal: the owner's correction")]),
+                                    ("Evidence", "> quote any path that holds a space\n\nLearned from: the owner's correction")]),
     "{icmem}/lessons/prefer-small-commits.md": record(
         'type: lesson\ndescription: "Commit one change at a time"\nstatus: "speaker\'s account"\n'
-        'key: git.commit-size\nsrc: {by: codex, at: "2026-12-01T00:00:00Z", project: other, commit: "1234567"}',
+        'src: {at: "2026-12-01T00:00:00Z", project: other, commit: "1234567"}',
         "Prefer small commits", [("Lesson", "One change per commit."), ("Applies when", "Committing."), ("Evidence", "> small commits")]),
     "_shared/preferences.md": "# Preferences\n\n- Answer in plain English.\n",
     "{icmem}/preferences.md": "# Preferences\n\n- Use metric units.\n",
@@ -207,6 +209,29 @@ def test_record_templates_use_schema_words():
             assert not re.search(rf"\b{gone}\b", text), f"{name}: {gone} was removed (PLAN-V2)"
         body = text[len(fm) + 7:].strip("\n").splitlines()
         assert body[0].startswith("# ") and body[-2] == "## Links", f"{name}: '# Title' first, '## Links' last"
+        src = LINT.INDEX.field(fm, "src")
+        assert src.startswith("{") and not re.search(r"\bby:", src), f"{name}: src has no by (ADR 0022, follow-up 4)"
+    lesson = (TEMPLATES / "lesson.md").read_text(encoding="utf-8")
+    assert "\nLearned from: " in section(lesson, "Evidence"), "the evidence names what it was learned from (follow-up 3)"
+
+
+def test_schema_fields_are_the_ones_read():
+    """ADR 0022 follow-ups 2 and 4: no key (the slug is the id), src is at, commit, files, project, url."""
+    schema = (TEMPLATES / "memory-schema.md").read_text(encoding="utf-8")
+    fields = section(schema, "Fields")
+    names = re.findall(r"^- `(\w+)`", fields, re.M)
+    assert names == ["type", "description", "tags", "src"], names  # `type`, `status` share one line
+    src = next(l for l in fields.splitlines() if l.startswith("- `src`"))
+    for kept in ("`at`", "`commit`", "`files`", "`project`", "`url`"):
+        assert kept in src, f"src keeps {kept}"
+    for gone in ("`by`", "`cites`", "accessed", "internal"):
+        assert gone not in src, f"src drops {gone}"
+    rules = section(schema, "Rules")
+    assert "the slug is a record's only id" in rules
+    override = next(l for l in rules.splitlines() if "overrides a global one" in l)
+    assert "`## Links`" in override and "({icmem}/lessons/{slug}.md)" in override, override
+    lines = (TEMPLATES / "memory-stage-lines.md").read_text(encoding="utf-8")
+    assert "same key" not in lines and "links one as overridden" in lines
 
 
 def test_schema_names_icm_status_words():
@@ -290,7 +315,9 @@ def test_promote_step():
     assert len(runners) == 2 and all(l.endswith("{B2: permission flags}") for l in runners), runners
     assert "reads the draft and writes `output/check.md`, nothing else" in check, "B2 narrowed"
     floors = (TEMPLATES / "promotion-floors.md").read_text(encoding="utf-8")
-    assert "`status: not checked`" in floors and "signal" not in floors.lower().replace("`signal:` line", "")
+    assert "`status: not checked`" in floors and "signal" not in floors.lower()
+    assert "by the `Learned from:` line under its quote" in floors, "floor 3 reads the lesson's Learned from line"
+    assert "`key`" not in floors, "floor 1 judges no key field (follow-up 2)"
     process = section(text, "Process")
     steps = re.split(r"\n(?=\d+\. )", process.strip())
     # nothing leaves the workspace before its keep-out and secrets scripts pass, under the write lock
@@ -305,6 +332,33 @@ def test_promote_step():
     tail = "\n".join(steps[move:])
     assert "`python -I _tools/links.py`" in tail and "quoting line 1 of `output/check.md`" in tail, tail
     assert "Commit in `{icmem}`" in tail and "in the workspace" in tail and "Remove the lock" in tail, tail
+    # check.md goes before the commits, so its deletion is committed and nothing is left behind
+    commit_step = next(st for st in steps if "Commit in `{icmem}`" in st)
+    assert commit_step.index("delete `output/check.md`") < commit_step.index("Commit in `{icmem}`"), commit_step
+    assert "Then delete" not in commit_step and "the removal of `output/check.md`" in commit_step, commit_step
+
+
+def test_root_context_declares_the_breaks():
+    """SKILL.md: a broken invariant is written in the nearest CONTEXT.md (ADR 0022, follow-ups 1 and 6)."""
+    text = (TEMPLATES / "memory-root-CONTEXT.md").read_text(encoding="utf-8")
+    breaks = section(text, "Memory: breaks from ICM")
+    prefs = next(l for l in breaks.splitlines() if l.startswith("- Preferences grow"))
+    assert "`assets/templates/questionnaire.md`" in prefs and "`_core/CONVENTIONS.md`" in prefs, prefs
+    assert "verbatim words" in prefs and "Nothing inferred" in prefs and "`{icmem}/preferences.md`" in prefs, prefs
+    quoted = re.search(r'"([^"]+)"', prefs).group(1)
+    assert quoted in (FORK / "assets/templates/questionnaire.md").read_text(encoding="utf-8"), "the quote is verbatim"
+    holder = next(l for l in breaks.splitlines() if l.startswith("- `{icmem}` stays a placeholder"))
+    assert "`_core/placeholder-syntax.md`" in holder and "invariant 8" in holder and "`_shared/install.md`" in holder, holder
+    assert "a link beats a copy" in (FORK / "SKILL.md").read_text(encoding="utf-8")
+
+
+def test_gitattributes_leave_line_endings_alone():
+    """ADR 0022, follow-up 5: no eol rule; lint.py keeps each file's own endings."""
+    text = (TEMPLATES / "memory-gitattributes.txt").read_text(encoding="utf-8")
+    assert "eol=" not in text and "text" not in re.sub(r"(?m)^#.*$", "", text).split(), text
+    rules = [l for l in text.splitlines() if l and not l.startswith("#")]
+    assert rules == ["decisions/_index.md merge=union", "lessons/_index.md merge=union", "map/**/_index.md merge=union"], rules
+    assert (DEV / ".gitattributes").read_bytes() == (TEMPLATES / "memory-gitattributes.txt").read_bytes()
 
 
 def stage_dirs(root):
@@ -605,17 +659,33 @@ def test_pointer_rules():
     ws = fresh()
     path = ws / "lessons/run-python-through-uv.md"
     text = path.read_text(encoding="utf-8")
-    path.write_bytes(text.replace("_tools/index.py#main", "_tools/missing.py").replace("\n", "\r\n").encode("utf-8"))
+    path.write_text(text.replace("_tools/index.py#main", "_tools/missing.py"), encoding="utf-8")
     code, out = lint(ws)
     assert code == 0 and "lessons/run-python-through-uv.md: marked stale" in out, out
-    data = path.read_bytes()
-    assert b"status: stale\r\n" in data and b"\n" not in data.replace(b"\r\n", b""), "CRLF is kept"
     assert "_archive" not in out, "an archived record is never marked"
     ws = fresh()
     path = ws / "lessons/run-python-through-uv.md"
     path.write_text(text.replace("_tools/index.py#main", "_tools/index.py#mai"), encoding="utf-8")
     code, out = lint(ws)
     assert "marked stale" in out.split("records")[0], f"the symbol must appear as a whole word: {out}"
+
+
+def test_mark_stale_keeps_line_endings_and_bom():
+    """ADR 0022, follow-up 5: with no eol rule in .gitattributes, the rewrite keeps each file's own bytes."""
+    text = SAMPLES["lessons/run-python-through-uv.md"].replace("_tools/index.py#main", "_tools/missing.py")
+    status = "status: \"speaker's account\""
+    cases = {"LF": text.encode("utf-8"), "CRLF": text.replace("\n", "\r\n").encode("utf-8"),
+             "CRLF with BOM": b"\xef\xbb\xbf" + text.replace("\n", "\r\n").encode("utf-8"),
+             "LF with BOM": b"\xef\xbb\xbf" + text.encode("utf-8"),
+             "mixed": text.replace("\n", "\r\n", 3).encode("utf-8")}
+    for name, data in cases.items():
+        assert status.encode() in data
+        ws = fresh()
+        path = ws / "lessons/run-python-through-uv.md"
+        path.write_bytes(data)
+        code, out = lint(ws)
+        assert code == 0 and "lessons/run-python-through-uv.md: marked stale" in out, f"{name}: {out}"
+        assert path.read_bytes() == data.replace(status.encode(), b"status: stale", 1), f"{name}: only the status line changes"
 
 
 def test_lint_takes_no_options():

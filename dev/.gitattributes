@@ -3,15 +3,3 @@
 decisions/_index.md merge=union
 lessons/_index.md merge=union
 map/**/_index.md merge=union
-# LF in the working tree on every OS for the files the memory form writes and lint.py rewrites.
-decisions/** text eol=lf
-lessons/** text eol=lf
-map/** text eol=lf
-memory/** text eol=lf
-_meta/schema.md text eol=lf
-_templates/decision.md text eol=lf
-_templates/lesson.md text eol=lf
-_templates/object.md text eol=lf
-_templates/process.md text eol=lf
-_shared/memory-write.md text eol=lf
-_shared/install.md text eol=lf

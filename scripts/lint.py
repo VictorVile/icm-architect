@@ -9,7 +9,7 @@ write step's lock (_shared/memory-write.md). Three jobs, no others:
 1. Words: each record's type: is a word in the first column of the Record types table of
    _meta/schema.md, and its status: a word in the status: column of that type's row. A record is
    also a problem when it still holds template text (a {placeholder with spaces} in a heading, the
-   body or the description, key, tags or src line) or a src that is not one {...} line.
+   body or the description, tags or src line) or a src that is not one {...} line.
 2. Secrets: each record and preferences file git reports new or changed (untracked included), in
    the workspace and in {icmem}, is scanned with the patterns in SECRETS. A hit names the file, line
    and rule, never the text. Outside a git repository every one of them is scanned.
@@ -17,7 +17,8 @@ write step's lock (_shared/memory-write.md). Three jobs, no others:
    path#symbol no longer resolves gets its status: line set to "status: stale" in place: the file
    must exist inside ROOT's git repository (inside ROOT when ROOT is not in one) and the symbol
    appear in it as a whole word. Marking is not a problem; rerun index.py so _index.md shows
-   (stale). A record that is not UTF-8 is never rewritten: it is a problem instead.
+   (stale). The rewrite changes that one line and keeps the file's own line endings and any UTF-8
+   BOM. A record that is not UTF-8 is never rewritten: it is a problem instead.
 
 Records are the .md notes in SHELVES under ROOT, subfolders included (index.py lists one folder at a
 time), and in {icmem}/lessons/. {icmem} is the answer line of _shared/install.md; a relative value
@@ -46,7 +47,7 @@ _spec.loader.exec_module(INDEX)
 SHELVES = ("decisions", "lessons", "map", "memory/01_promote/output")
 INSTALL = re.compile(r"^\s*-\s+`\{icmem\}`:\s*`([^`]*)`")  # the answer line shape install.md gives
 PLACEHOLDER = re.compile(r"\{[^{}\n]*\s[^{}\n]*\}")  # template text: a {placeholder} with a space in it
-SRC_PLACEHOLDER = re.compile(r"\{[^{}:\n]*\s[^{}:\n]*\}")  # the same inside src, whose own {by: ...} map has colons
+SRC_PLACEHOLDER = re.compile(r"\{[^{}:\n]*\s[^{}:\n]*\}")  # the same inside src, whose own {at: ...} map has colons
 WORD = r"(?<![A-Za-z0-9_]){}(?![A-Za-z0-9_])"  # path#symbol: the symbol as a whole word
 
 # Secret patterns. Each regex is copied unchanged from gitleaks' default config, MIT licence, rule id
@@ -174,7 +175,7 @@ def vocabulary(text):
 def leftovers(front, body):
     """Template text a record still holds, as (line text) found."""
     found = []
-    for name in ("description", "key", "tags"):
+    for name in ("description", "tags"):
         found += PLACEHOLDER.findall(INDEX.field(front, name))
     found += SRC_PLACEHOLDER.findall(INDEX.field(front, "src"))
     fenced = False

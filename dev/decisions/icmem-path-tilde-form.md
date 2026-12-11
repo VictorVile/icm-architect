@@ -2,9 +2,8 @@
 type: decision
 description: "Open: should the {icmem} install answer keep the ~/ form under the owner's home folder? The build uses it by default"
 status: open
-key: memory.icmem-path-form
 tags: [icmem, install, umbrella, tilde, home-folder, keep-out, quotes, expanduser]
-src: {by: claude-code, at: "2026-12-10T21:55:32Z", commit: 3c2f726, files: [../scripts/lint.py#umbrella, ../assets/templates/install.md]}
+src: {at: "2026-12-10T21:55:32Z", commit: 3c2f726, files: [../scripts/lint.py#umbrella, ../assets/templates/install.md]}
 ---
 # Icmem path tilde form
 

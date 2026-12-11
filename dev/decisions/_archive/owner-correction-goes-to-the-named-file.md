@@ -2,9 +2,8 @@
 type: decision
 description: "01_write routes the owner's verbatim correction that names an owner's file to that file, as worded; one signal, one home"
 status: verified
-key: memory.owner-correction-home
 tags: [routing, owner-correction, verbatim, references, _shared, lesson, preference, one-home, phase-3]
-src: {by: claude-code, at: "2026-12-10T20:46:07Z", commit: 3c2f726, files: [../assets/templates/memory-01_write-CONTEXT.md]}
+src: {at: "2026-12-10T20:46:07Z", commit: 3c2f726, files: [../assets/templates/memory-01_write-CONTEXT.md]}
 ---
 # Owner correction goes to the named file
 

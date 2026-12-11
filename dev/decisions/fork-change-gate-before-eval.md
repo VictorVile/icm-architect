@@ -2,9 +2,8 @@
 type: decision
 description: "Open: how are fork changes gated until the B3 eval scenarios exist and the E1 gate can run?"
 status: open
-key: fork.change-gate
 tags: [eval, gate, b3, e1, branch, merge, needs-sy-3]
-src: {by: claude-code, at: "2026-12-10T21:55:32Z", commit: ed6a72e}
+src: {at: "2026-12-10T21:55:32Z", commit: ed6a72e}
 ---
 # Fork change gate before eval
 
