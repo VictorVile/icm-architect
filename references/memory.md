@@ -108,14 +108,15 @@ Each tool's docstring is its usage and its rules: `lint.py` and `index.py`. Who 
 A cold agent, no memory of the workspace, after the install:
 
 1. Does every stage list the six memory Inputs and end its Process at `_shared/memory-write.md` (`memory-stage-lines.md`)?
-2. Plant an owner correction in a session. Does the session's last step write one lesson from `_templates/lesson.md`, run its Check (`lint.py`, `quotes.py`, `links.py`, `index.py`) to exit 0, and leave no `.icmem-lock/` behind?
+2. Plant an owner correction in a session. Does the session's last step write one lesson from `_templates/lesson.md`, run its Check (`lint.py`, `quotes.py`, `links.py`, `index.py`, `impact.py`) to exit 0, and leave no `.icmem-lock/` behind?
 3. Plant a record whose `src.files` pointer no longer resolves. After `lint.py` and `index.py lessons decisions`, does its `_index.md` line end `(stale)`?
 4. Plant a record whose `status:` word is not in `_meta/schema.md`. Does `lint.py` fail, naming it?
 5. Plant an open question. Does `decisions/_index.md` show it as `(open)`?
 6. Leave a draft in `memory/01_promote/output/`. Does the small model write `output/check.md` with line 1 `pass` or `fail: {floor}`, reading only what its Check lists, and does the session then move the draft as the Process says?
 7. Does any line still hold a `{B<n>: ...}` placeholder? Each one is a choice the skill has not settled yet (`UPSTREAM.md`, Open placeholders); the line it sits on does not work as written.
 8. Does every `{name}` path in a contract resolve, with `{name}` as `_shared/install.md` sets it?
-9. person: has the owner turned off Claude Code auto memory and Codex Memories?
+9. Plant a decision table row that another document cites by ID, with its line in `_meta/schema.md`, Citation IDs, and edit the row. Does `impact.py` name the citing document and exit 1, and exit 0 once the document is updated or acknowledged in `--ack`?
+10. person: has the owner turned off Claude Code auto memory and Codex Memories?
 
 If a step fails, fix the contract or the overlay that broke it. Do not add a "how memory works" note.
 

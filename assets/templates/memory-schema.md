@@ -35,7 +35,17 @@ An archived record keeps its status and lives in its shelf's `_archive/`: the fo
 
 - File names are lowercase kebab slugs that name the fact; the slug is a record's only id.
 - A record never copies what code, git or another home already holds; it points at it.
+- A record states what must hold and why, never what the code is now. Write "the report opener needs WAL, because readers run while the writer holds the lock", not "`db.connect` uses WAL". A rollback, a revert or a branch switch can undo the code; it does not undo the reason. `src.files` says where it holds when the record is written, and the code is the home of what it is today.
 - `## Links` lines read `- related [{title}]({relative path}) - {why}`. A link never points into a stage folder; a stage file a record rests on goes in `src.files`.
 - A project lesson that overrides a global one says so in its `## Links`: `- related [{title}]({icmem}/lessons/{slug}.md) - overridden in this project: {why}`.
 - A correction edits the one record in place; git is the history.
 - A record that no longer holds moves to its shelf's `_archive/` by hand, never on the session's own say: the session proposes the move in the session, with every link to it it found, and moves it after the owner's go (the icm-architect skill's `SKILL.md`, Restructure mode, steps 4 and 5). The move and the updated links are one change; `python -I _tools/links.py` checks it.
+
+## Citation IDs
+
+`_tools/impact.py` reads the block below to find which IDs a change edited, then lists every document that cites one. A line is a regex that matches the line defining an ID, such as a table row or a heading; `path: {regex}` matches a file name instead. Group 1, or else the whole match, is the ID. A record's slug needs no line: `impact.py` knows it. The block ships with examples only. When the session sees documents cite an ID form with no line here, it proposes one to the owner, as this file's first paragraph says.
+
+```ids
+# ^\|\s*(D\d+)\b            a decision table row: | D5 | ...
+# path: adr/(\d{4})-         an ADR file: adr/0021-*.md
+```

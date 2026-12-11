@@ -8,7 +8,7 @@ src: {files: [{path#symbol}], at: "{UTC date-time of this write}"}
 # {Title: names the lesson; the file name is its slug}
 
 ## Lesson
-{what to do, in one or two sentences}
+{what must hold and what to do, in one or two sentences; never what the code is now}
 
 ## Applies when
 {the situation that triggers it}

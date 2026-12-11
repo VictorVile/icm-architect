@@ -55,7 +55,7 @@ c0c4c6f988604158869d9c0ccd1cf6fc1d78af49f11dbca1d927dbf95443d959  scripts/quotes
 |---|---|---|---|
 | P2 | `SKILL.md` | Description trigger "add memory to this workspace" | icmem ADR 0017 |
 | P3 | `SKILL.md` | Memory row in the forms table | icmem ADR 0017, ADR 0022 |
-| P5 | `SKILL.md` | References list gains the memory reference, the memory templates and `lint.py` | icmem ADR 0017, ADR 0022 |
+| P5 | `SKILL.md` | References list gains the memory reference, the memory templates, `lint.py` and `impact.py` | icmem ADR 0017, ADR 0022 |
 
 `SKILL.md` is the only patched file. P1 (`scripts/index.py`) and P4 (the Check grammar) are withdrawn (icmem ADR 0022): `scripts/index.py` is upstream's again, byte for byte, and a record's single `status:` line carries `stale`, which upstream already shows. Every other fork file is added, not patched, and sits outside the hash block above.
 

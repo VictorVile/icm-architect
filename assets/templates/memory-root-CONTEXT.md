@@ -23,4 +23,5 @@ The ICM repository is github.com/RinDig/Interpretable-Context-Methodology; its r
 ## Memory: extensions (outside ICM)
 
 - `lint.py`: a pattern scan for secrets in new and changed records, which ICM does not have; and `status: stale` written when a record's `path#symbol` pointer no longer resolves. Records never copy code, so a broken pointer is the only way one goes stale.
+- `impact.py`: the skill's Restructure step 4 (a file with a live referrer moves only if every referrer is updated in the same change) applied to edits as well as moves, and to citations by ID as well as by path. It lists every document that cites an ID the change edited, and fails until each is updated or acknowledged as unaffected. ICM names referrers by hand; this names them by script.
 - Concurrency: a lock (`.icmem-lock/`) around the write step only, and `merge=union` on the memory `_index.md` files. ICM leaves concurrency out of its range.

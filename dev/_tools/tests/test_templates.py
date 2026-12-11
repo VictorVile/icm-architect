@@ -688,6 +688,99 @@ def test_mark_stale_keeps_line_endings_and_bom():
         assert path.read_bytes() == data.replace(status.encode(), b"status: stale", 1), f"{name}: only the status line changes"
 
 
+# ---------------------------------------------------------------- impact.py
+
+def impact_repo(ids=("^\\|\\s*(D\\d+)\\b", "path: adr/(\\d{4})-")):
+    """A git repository with the schema template, its Citation IDs filled, and committed documents."""
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="icmem-impact-"))
+    atexit.register(shutil.rmtree, tmp, True)
+    schema = (TEMPLATES / "memory-schema.md").read_text(encoding="utf-8")
+    schema = schema.replace("```ids\n", "```ids\n" + "".join(f"{l}\n" for l in ids), 1)
+    files = {
+        "_meta/schema.md": schema,
+        "DECISIONS.md": "| ID | Decision |\n|---|---|\n| D5 | no person in the loop |\n| D6 | re-check at load |\n",
+        "plan.md": "The plan relies on D5.\n",
+        "spec.md": "The spec cites D6 only.\n",
+        "adr/0021-staleness.md": "# Staleness\n\nPointers, not copies.\n",
+        "notes.md": "Per ADR 0021, records point.\n",
+        "decisions/integer-cents.md": "---\ntype: decision\nstatus: verified\n---\n# Integer cents\n",
+        "build.md": "Money follows integer-cents.\n",
+        "decisions/_archive/old.md": "Once said D5.\n",
+    }
+    for rel, text in files.items():
+        (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp / rel).write_text(text, encoding="utf-8")
+    run(["git", "init", "-q"], tmp, check=True)
+    commit_all(tmp)
+    return tmp
+
+
+def impact(ws, *args):
+    r = run([sys.executable, "-I", str(FORK / "scripts/impact.py"), *args], ws)
+    return r.returncode, r.stdout + r.stderr
+
+
+def test_impact_lists_citers_of_an_edited_definition():
+    ws = impact_repo()
+    (ws / "DECISIONS.md").write_text((ws / "DECISIONS.md").read_text().replace("no person in the loop", "a person approves"))
+    code, out = impact(ws)
+    assert code == 1 and "plan.md: cites D5" in out, out
+    assert "spec.md" not in out, f"D6 was not edited: {out}"
+    assert "_archive" not in out, f"an archived document is kept as it was: {out}"
+
+
+def test_impact_ignores_a_mention_only_edit():
+    ws = impact_repo()
+    (ws / "spec.md").write_text("The spec cites D6 and D5.\n")
+    code, out = impact(ws)
+    assert code == 0 and "0 not" in out, f"a line that only mentions D5 does not change it: {out}"
+
+
+def test_impact_accounted_for_by_edit_or_ack():
+    ws = impact_repo()
+    (ws / "DECISIONS.md").write_text((ws / "DECISIONS.md").read_text().replace("no person in the loop", "a person approves"))
+    (ws / "plan.md").write_text("The plan relies on D5, now with a person.\n")
+    code, out = impact(ws)
+    assert code == 0, f"a citing document the change also edits is accounted for: {out}"
+    run(["git", "checkout", "--", "plan.md"], ws, check=True)
+    (ws / "ack.md").write_text("- `plan.md` - unaffected: the plan only names D5\n")
+    code, out = impact(ws, "--ack", "ack.md")
+    assert code == 0, f"an ack line accounts for it: {out}"
+    (ws / "ack.md").write_text("- `plan.md` - unaffected:\n")
+    code, out = impact(ws, "--ack", "ack.md")
+    assert code == 1, f"an ack needs a reason: {out}"
+
+
+def test_impact_ids_from_record_slugs_and_paths():
+    ws = impact_repo()
+    (ws / "decisions/integer-cents.md").write_text((ws / "decisions/integer-cents.md").read_text() + "\nMore.\n")
+    (ws / "adr/0021-staleness.md").write_text("# Staleness\n\nPointers, and pins.\n")
+    code, out = impact(ws)
+    assert code == 1 and "build.md: cites integer-cents" in out and "notes.md: cites 0021" in out, out
+    (ws / "plan.md").write_text("Edited, but plan is not a record, so its name is no ID.\n")
+    run(["git", "checkout", "--", "decisions/integer-cents.md", "adr/0021-staleness.md"], ws, check=True)
+    code, out = impact(ws)
+    assert code == 0, out
+
+
+def test_impact_base_covers_committed_work():
+    ws = impact_repo()
+    start = run(["git", "rev-parse", "HEAD"], ws, check=True).stdout.strip()
+    (ws / "DECISIONS.md").write_text((ws / "DECISIONS.md").read_text().replace("re-check at load", "pins"))
+    commit_all(ws)
+    assert impact(ws)[0] == 0, "nothing uncommitted against HEAD"
+    code, out = impact(ws, "--base", start)
+    assert code == 1 and "spec.md: cites D6" in out, out
+
+
+def test_write_check_runs_impact():
+    check = section((TEMPLATES / "memory-write.md").read_text(encoding="utf-8"), "Check")
+    assert "`python -I _tools/impact.py --base {commit} --ack {file}`" in check
+    schema = (TEMPLATES / "memory-schema.md").read_text(encoding="utf-8")
+    assert "## Citation IDs" in schema and "```ids\n" in schema
+    assert "never what the code is now" in schema and "never what the code is now" in (TEMPLATES / "lesson.md").read_text(encoding="utf-8")
+
+
 def test_lint_takes_no_options():
     r = run([sys.executable, "-I", str(base() / "_tools/lint.py"), "--secrets"], base())
     assert r.returncode == 1 and "Three jobs" in (r.stdout + r.stderr), "the old modes are gone"
