@@ -1,19 +1,31 @@
-# Change: re-verify round 3 findings, floor 1 against Evidence, a tighter 01_write contract
+# Change: intent-not-state rule and the impact check (part 1 of 2)
 
-Step 1 (`lint.py --mark-stale`): 0 marked stale. `lint.py --blocked 01_build`: ok. The Check's scripts ran before the commit, so `check.md` goes in the same commit; capture (step 7) runs after it.
+Each acceptance line of `request.md`, with the command run and its result.
 
-## Acceptance
-1. One home per rule; `cmp` of each template with its `dev/` copy and of `scripts/*.py` with `_tools/`: silent. `{B2}`, `{B4}` and `README.md` unchanged.
-   - N2: Check part 2 reads `../../_shared/install.md` to resolve `{icmem}`.
-   - Floor 1 (from a real run: the verdict `a-check-part-judges-only-what-its-own-inputs-show.verdict.md` failed floor 1 on `memory/signals/` in the Evidence quote): `promotion-floors.md` names the rule (title, `description`, `key`, `tags`, `## Lesson`, `## Applies when`) and says `src` and `## Evidence` are not judged; part 2 says "floor 1 judges the rule, not the quoted Evidence".
-   - N1 `UPSTREAM.md` item 8. N3 capture's runner reference is step 4. N4 `src.at` changes only with the record. N5 a part 2 sentence in `memory/CONTEXT.md`; a part 2 run takes no lock. N6 `lesson.md` gains a `Signal:` line; floor 3 reads it. N7 the preferences template line is a comment. N8 `/memory/signals/*.md` in the gitignore template, and `lint.py --secrets` adds the signals, which `git status` no longer lists. N9 capture's Check runs `quotes.py`. N11 01_write Inputs list `{icmem}/preferences.md`. N12 `memory.md` slice 1 points at `install.md`; stage lines drop "a line with the same key wins" (`preferences.md` holds it); part 2 points at the floors file for floor 2.
-   - Prior: V1 m20 `memory.md` "What memory is" points at the root section; V1 m21 `memory.md` and `SKILL.md` point at the docstrings for lint modes; V2 F18 `decision.md` puts the owner's words on a `>` line, which `quotes.py` does not check; V2 F25 an orphaned lock is reported (no `owner.json`: skipped with a line saying so; a dead pid on this host: exit 1, the owner removes it); V2 F26 the entry row names the recipe; V3 F13 and F14 `archive.py` rewrites referrers in every `_archive/` and the record's self link; V3 F15 documented (a `[[wikilink]]` resolves by name, which the move keeps); V3 F21 `lint.py` fails a description, status or basis line `index.py` reads differently, using `index.py`'s own reader.
-   - 01_write contract: 1,609 words before, 1,418 after, with N2, N5, N6, N11 and floor 1 added. Moved to their homes: outside-text citing (`_meta/schema.md` item 2), the Check grammar (SKILL.md), floor 2's owner (`promotion-floors.md`), `src.project` on a project shelf (`lint.py`), the lock's `--mark-stale` effect (`lint.py`), restated reasons and the Outputs commit list (steps 7 and 9).
-   - Left: V1 m3 and m13 (records for the `python -I` form and the parenthesized Check location; signals written, `memory/01_write` writes the records); V2 F10 and V1 M6 (`{B4}`, `{B2}`, the owner's); V2 F11 (the root section's content is the design's, icmem ADR 0013 Consequences); V1 M8 (README is upstream); N10 (fixed by d9f1fd6: `check.md` and verdicts carry `run:` lines).
-2. New tests fail on d9f1fd6 (HEAD before this change) and pass after: `test_memory_stages` (N2), `test_lint_fails_on_each_fault: index-reads-differently: lint.py exits 0`, `test_secrets_scan_ignored_signals`, `test_mark_stale_orphaned_lock_is_reported`, `test_archive_rewrites_archived_referrers_and_self_links` (29 passed, 5 failed on HEAD).
-3. `grep -E '[AB][0-9]+\.[0-9]+|ADR [0-9]{4}|SPEC|plan G|E-WIN|\bSy\b'` and the dash search over the changed shipped files (UPSTREAM.md aside): no hit. The hash check fails for exactly `SKILL.md` and `scripts/index.py`.
-4. `test_templates.py` 34 passed, `pytest` 34 passed; from `dev/`: `lint.py` 0 problems (2 B2 warnings), `--secrets` 0, `links.py` 0 broken, `quotes.py` ok, `index.py decisions lessons` unchanged; root `scripts/links.py --skip templates --skip dev` 0 broken; `git archive HEAD` holds 0 `dev/` paths.
+1. One home per rule, copies identical. The intent rule lives in `memory-schema.md`, Rules; `lesson.md` and `memory-write.md` step 3 point at it. Citation ID patterns live in `memory-schema.md`, Citation IDs. `test_tools_copies_are_current` and the template tests pass: `dev/_meta/schema.md`, `dev/_shared/memory-write.md`, `dev/_templates/lesson.md` and `dev/_tools/impact.py` are byte-identical to their sources.
+2. New tests (`impact.py` is new, so each fails before this change with no such file): `test_impact_lists_citers_of_an_edited_definition`, `test_impact_ignores_a_mention_only_edit`, `test_impact_accounted_for_by_edit_or_ack`, `test_impact_ids_from_record_slugs_and_paths`, `test_impact_base_covers_committed_work`, `test_write_check_runs_impact`. `python -I dev/_tools/tests/test_templates.py`: 47 passed, 0 failed.
+3. No em dash and no owner name in added files (`test_no_em_dashes`, `test_no_owner_name_in_shipped_files` pass). Shipped text cites only the skill's own files (Restructure step 4 in `SKILL.md`).
+4. From `dev/`: `lint.py`, `links.py`, `quotes.py` exit 0. Root `links.py --skip templates --skip dev`: 0 broken. UPSTREAM hash check: `SKILL.md` alone fails, as its patch row P5 (updated) says. `test_install_archive_leaves_dev_out` passes.
 
-## Files
-- `assets/templates/`: `memory-01_write-CONTEXT.md`, `promotion-floors.md`, `memory-CONTEXT.md`, `memory-capture.md`, `memory-entry-rows.md`, `memory-gitignore.txt`, `memory-stage-lines.md`, `lesson.md`, `decision.md`, `preferences.md`; `references/memory.md`; `SKILL.md`; `UPSTREAM.md`; `scripts/lint.py`, `scripts/archive.py`.
-- `dev/`: the template copies, `_tools/*.py`, `_tools/tests/test_templates.py`, `.gitignore`, `AGENTS.md`, both stage contracts.
+## Measured on real history (icmem design repository, `design/`)
+
+`impact.py --base {commit}^` at six past design commits, with patterns `^\|\s*\**([DOGC]\d+)\b` and `path: docs/adr/(\d{4})-`:
+
+| Commit | What it changed | Citing documents edited in the same commit | Not edited |
+|---|---|---|---|
+| 2296c06 | C7, edit in place | 15 | 24 |
+| 22c302a | no-copy rule scoped to facts | 6 | 25 |
+| bc82e73 | stale check runs first in every stage (ADR 0021) | 3 | 11 |
+| 5739c20 | O6, shelves never link into stages | 3 | 29 |
+| 91bd29c | ADR 0022 | 102 | 60 |
+| fb3e777 | ADR 0022 follow-ups | 1 | 15 |
+
+Spot check, bc82e73: ADR 0021 gained "runs at the start of every stage"; `icm-skeleton/CONTEXT.md` (line 20) and `_tools/README.md` cite 0021, describe the stale check and were not edited. Some of the "not edited" are real misses, some are unaffected; the ack line records which. A first version that treated every file name as an ID listed 33 to 77 per commit, mostly citers of `SPEC-ICM` and `GLOSSARY`; file names now count only for memory records (one fact per file).
+
+## Known limits
+- A document that restates a decision without its ID is invisible to the script; only the intent and one-home rules prevent it.
+- `--base` must be the commit the work began from; the write step says so, and a wrong base lists too little.
+- An ADR edit lists every document that cites the ADR, even when the edit touched one section.
+
+## Files changed
+`scripts/impact.py` (new), `assets/templates/memory-schema.md`, `assets/templates/memory-write.md`, `assets/templates/lesson.md`, `assets/templates/memory-root-CONTEXT.md`, `references/memory.md`, `SKILL.md`, `UPSTREAM.md`; `dev/` copies; `dev/CONTEXT.md`; `dev/_tools/tests/test_templates.py`.
